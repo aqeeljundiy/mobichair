@@ -5,10 +5,13 @@
   const $ = id => document.getElementById(id), panel = document.querySelector('.panel');
   if (!panel) return;
 
-  // brand header
-  const brand = document.createElement('div'); brand.className = 'brand';
-  brand.innerHTML = '<img src="elkiya-word.svg" alt="Elkiya"><span class="chip">' + (location.pathname.indexOf('cad') >= 0 ? 'CAD model' : 'Concept model') + '</span>';
-  panel.insertBefore(brand, panel.firstChild);
+  // preloader: stay long enough to be seen, then hand over to the page's entrance
+  const pre = $('preloader'); let handed = false;
+  function ready() {
+    if (handed) return; handed = true;
+    setTimeout(() => { document.documentElement.classList.add('ready'); if (pre) setTimeout(() => pre.remove(), 800); }, Math.max(0, 1500 - performance.now()));
+  }
+  if (window.__mobiReady) ready(); else { addEventListener('mobi-ready', ready, { once: true }); setTimeout(ready, 9000); }
 
   // floating dock: the main action and the position slider sit by the model, not in the side panel
   const play = $('play'), loop = $('loop'), pos = $('pos'), posTxt = $('posTxt');
@@ -31,7 +34,7 @@
   // segmented controls: an indicator that glides to the chosen option
   const segs = [...document.querySelectorAll('.seg')];
   function place(seg) {
-    const on = seg.querySelector('button.on'), ind = seg.querySelector('.ind'); if (!ind) return;
+    const on = seg.querySelector('.on'), ind = seg.querySelector('.ind'); if (!ind) return;
     if (!on || !on.offsetWidth) { ind.style.width = '0'; return; }
     ind.style.width = on.offsetWidth + 'px'; ind.style.transform = 'translateX(' + on.offsetLeft + 'px)';
   }

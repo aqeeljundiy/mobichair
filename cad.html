@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MobiChair CAD model</title>
+<link rel="icon" type="image/svg+xml" href="mobichair-mark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Google+Sans+Flex:wght@400;500;600&display=swap" rel="stylesheet">
@@ -80,21 +81,25 @@
 <link rel="stylesheet" href="ui.css">
 </head>
 <body>
+<div id="preloader" role="status" aria-label="Loading MobiChair"><svg class="mark" viewBox="0 3 40 46" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" aria-hidden="true"><circle class="ring" cx="20" cy="30" r="13" pathLength="100"/><g class="arm"><path d="M20 30H33"/><circle cx="41.5" cy="30" r="3.6" fill="currentColor" stroke="none"/></g></svg><div class="word">MobiChair</div><div class="bar"><i></i></div></div>
 <div id="stage"></div>
 <div id="labels"></div>
 <div id="err">The 3D view could not load. This page needs an internet connection the first time, to fetch the 3D library.</div>
 
 <div class="panel">
-  <h1>MobiChair</h1>
-  <p class="sub">The same chair built as real CAD solids, checked for clashing parts. <a href="index.html">See the hand-built version</a></p>
+  <header class="brand">
+    <h1 class="logo"><svg class="mark" viewBox="0 3 40 46" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" aria-hidden="true"><circle class="ring" cx="20" cy="30" r="13" pathLength="100"/><g class="arm"><path d="M20 30H33"/><circle cx="41.5" cy="30" r="3.6" fill="currentColor" stroke="none"/></g></svg><span>MobiChair</span></h1>
+    <nav class="seg mode" aria-label="Model version"><a href="index.html">Concept</a><a href="cad.html" class="on">CAD</a></nav>
+  </header>
+  <p class="sub">The same chair built as real CAD solids and checked for clashing parts.</p>
 
   <div class="pick" id="design">
     <button data-v="p1"><b>Prototype</b><span>Manual</span></button>
     <button data-v="p2"><b>Prototype</b><span>Electric</span></button>
-    <button data-v="v3" class="on"><b>V3</b><span>Loop</span></button>
-    <button data-v="v4"><b>V4</b><span>Monocoque</span></button>
-    <button data-v="v5"><b>V5</b><span>Arc</span></button>
-    <button data-v="v6"><b>V6</b><span>Blade</span></button>
+    <button data-v="v3" class="on"><b>Loop</b><span>Bent tube</span></button>
+    <button data-v="v4"><b>Monocoque</b><span>Shell sides</span></button>
+    <button data-v="v5"><b>Arc</b><span>Curved sides</span></button>
+    <button data-v="v6"><b>Blade</b><span>Flat bands</span></button>
   </div>
   <p class="note" id="designNote" style="margin:10px 0 0"></p>
 
@@ -377,7 +382,7 @@ $('gate').addEventListener('click', e => { const b = e.target.closest('button');
 $('arms').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setArms(+b.dataset.v); });
 $('paint').addEventListener('click', e => { const b = e.target.closest('button'); if (b && D) D.mats.frame.color.set(parseInt(b.dataset.c, 16)); });
 for (const el of document.querySelectorAll('#addons input, #cPerson, #cNames')) el.addEventListener('change', apply);
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h; const narrow = w <= 760; camera.setViewOffset(w, h, narrow ? 0 : -170, narrow ? h * 0.2 : 0, w, h); camera.updateProjectionMatrix(); }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h; const narrow = w <= 760; camera.setViewOffset(w, h, narrow ? 0 : -184, narrow ? h * 0.2 : 0, w, h); camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 const keys = new Set();
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox') return; keys.add(e.key.toLowerCase()); });
@@ -406,7 +411,7 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 fetch('cadparts/report.json?' + Date.now()).then(r => r.json()).then(j => { report = j; apply(); }).catch(() => {});
-btn(); requestAnimationFrame(tick); pick('v3');
+btn(); requestAnimationFrame(tick); pick('v3').finally(() => { window.__mobiReady = true; dispatchEvent(new Event('mobi-ready')); });
 window.__mobi = { THREE, designs, camera, controls, scene, pick, setView, show: p => { goal = null; u = p; pose(p); slider.value = p * 1000; btn(); }, get D() { return D; } };
 </script>
 <script src="ui.js" defer></script>

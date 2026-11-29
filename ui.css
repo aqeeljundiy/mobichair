@@ -15,13 +15,12 @@ body { background: linear-gradient(180deg, #cfe1fb 0%, #eaf2ff 42%, #ffffff 100%
 #stage.swap { opacity: .25; transform: scale(.985); transition-duration: .12s; }
 
 /* ---------- panel ---------- */
-.panel { top: 16px; left: 16px; width: 332px; border-radius: var(--r-card); border: 1px solid var(--line); background: rgba(255,255,255,.92);
+.panel { top: 20px; left: 20px; width: 348px; max-height: calc(100% - 40px); border-radius: var(--r-card); border: 1px solid var(--line); background: rgba(255,255,255,.92);
   backdrop-filter: saturate(1.2) blur(14px); -webkit-backdrop-filter: saturate(1.2) blur(14px); box-shadow: var(--shadow-float); padding: 20px; scrollbar-width: thin; scrollbar-color: #cfd3dc transparent; }
+html:not(.ready) .panel > *, html:not(.ready) .dock, html:not(.ready) .hint { animation: none !important; opacity: 0; }
 .panel > * { animation: rise .7s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .brand { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.brand img { height: 17px; display: block; }
-.brand .chip { font-size: 11.5px; font-weight: 600; color: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r-pill); padding: 4px 10px; background: var(--soft-2); }
 .panel h1 { font-size: 26px; font-weight: 600; letter-spacing: -1px; line-height: 1.05; margin: 0 0 6px; }
 .panel .sub { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 0 0 16px; }
 .panel a { color: var(--blue); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(1,88,203,.25); transition: border-color .15s ease; }
@@ -70,7 +69,10 @@ input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.12); box-shad
 input[type=range]:active::-webkit-slider-thumb { transform: scale(1.2); }
 
 /* toggles as chips: the whole chip is the control */
-.checks { display: flex; flex-wrap: wrap; gap: 7px; }
+.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.checks:has(> label:nth-child(3):last-child) { display: flex; }
+.checks:has(> label:nth-child(3):last-child) label { flex: 1 1 0; padding: 7px 6px 7px 27px; font-size: 12px; }
+.checks:has(> label:nth-child(3):last-child) label::before { left: 8px; } .checks:has(> label:nth-child(3):last-child) label::after { left: 12.5px; }
 .checks label { position: relative; gap: 0; font-size: 12.5px; font-weight: 600; color: var(--ink-2); background: #fff; border: 1px solid var(--line); border-radius: var(--r-pill); padding: 7px 12px 7px 30px;
   cursor: pointer; user-select: none; transition: background .2s ease, border-color .2s ease, color .2s ease, transform .15s ease; }
 .checks label:hover { border-color: #cdd1da; transform: translateY(-1px); }
@@ -103,7 +105,7 @@ details[open]::details-content { block-size: auto; opacity: 1; }
 .legend { font-size: 12.5px; color: var(--ink-2); }
 
 /* ---------- floating dock: the main action sits by the model ---------- */
-.dock { position: fixed; left: calc(50% + 174px); bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 9px 10px 9px 9px;
+.dock { position: fixed; left: calc(50% + 184px); bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 9px 10px 9px 9px;
   background: rgba(255,255,255,.92); backdrop-filter: saturate(1.2) blur(14px); -webkit-backdrop-filter: saturate(1.2) blur(14px); border: 1px solid var(--line); border-radius: var(--r-pill);
   box-shadow: var(--shadow-float); animation: dockIn .8s var(--ease) .25s both; z-index: 5; }
 @keyframes dockIn { from { opacity: 0; transform: translateX(-50%) translateY(26px); } to { opacity: 1; transform: translateX(-50%); } }
@@ -115,12 +117,12 @@ details[open]::details-content { block-size: auto; opacity: 1; }
 .dock .track .top b { color: var(--ink); font-weight: 600; }
 
 /* ---------- hints and labels ---------- */
-.hint { right: 16px; top: 16px; bottom: auto; background: rgba(255,255,255,.8); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: var(--r-pill); padding: 7px 12px; color: var(--muted); font-size: 12px; display: flex; gap: 10px; align-items: center; animation: rise .8s var(--ease) .4s both; }
+.hint { right: 20px; top: 20px; bottom: auto; background: rgba(255,255,255,.8); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: var(--r-pill); padding: 7px 12px; color: var(--muted); font-size: 12px; display: flex; gap: 10px; align-items: center; animation: rise .8s var(--ease) .4s both; }
 .hint kbd { font-family: inherit; font-size: 11px; font-weight: 600; color: var(--ink-2); background: #fff; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; margin: 0 1px; }
 .tag.name { background: rgba(255,255,255,.96); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow-card); font-weight: 600; transition: opacity .2s ease; }
 .tag:not(.name) { background: var(--blue); box-shadow: 0 0 0 2px rgba(255,255,255,.9); }
 
-@media (max-width: 900px) { .hint { display: none; } .dock { left: 50%; } }
+@media (max-width: 1000px) { .hint { display: none; } }
 @media (max-width: 760px) {
   .panel { top: auto; bottom: 0; left: 0; width: 100%; max-height: 44%; border-radius: var(--r-card) var(--r-card) 0 0; padding: 16px; }
   .dock { top: 12px; bottom: auto; left: 50%; width: calc(100% - 24px); justify-content: space-between; }
@@ -128,3 +130,36 @@ details[open]::details-content { block-size: auto; opacity: 1; }
   .dock #play { min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .panel > *, .dock, .hint { animation: none; } .seg .ind, #stage, details::details-content { transition: none; } }
+
+/* ---------- MobiChair logo: a wheel, and an arm that lifts the rider from sitting to standing ---------- */
+.mark { color: var(--blue); flex: none; }
+.mark .arm { transform-origin: 20px 30px; transform: rotate(-62deg); }
+.brand { gap: 12px; margin-bottom: 12px; }
+.panel h1.logo { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -.7px; line-height: 1; }
+.logo .mark { height: 30px; width: auto; }
+.logo:hover .arm { animation: stand 1.6s var(--ease); }
+@keyframes stand { 0%, 100% { transform: rotate(-62deg); } 35%, 50% { transform: rotate(0deg); } }
+.seg.mode { flex: none; padding: 3px; }
+.seg.mode .ind { top: 3px; bottom: 3px; }
+.panel .seg a { position: relative; z-index: 1; flex: 1; text-align: center; border: 0; border-radius: var(--r-pill); padding: 6px 13px; font-size: 12px; font-weight: 600; color: var(--muted); transition: color .15s ease; }
+.panel .seg a:hover, .panel .seg a.on { color: var(--ink); }
+.seg:not(.ready) a.on { background: #fff; box-shadow: 0 1px 3px rgba(11,12,16,.14); }
+.checks label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick button b, .pick button span { white-space: nowrap; }
+
+/* ---------- preloader ---------- */
+#preloader { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: linear-gradient(180deg, #cfe1fb 0%, #eaf2ff 42%, #ffffff 100%); transition: opacity .6s var(--ease), visibility 0s .6s; }
+#preloader .mark { height: 84px; width: auto; transition: transform .7s var(--ease); }
+#preloader .ring { stroke-dasharray: 100; animation: ring 1s var(--ease) both; }
+#preloader .arm { animation: lift 2.2s cubic-bezier(.6,0,.3,1) .5s infinite both; }
+@keyframes ring { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes lift { 0%, 12% { transform: rotate(0deg); } 45%, 62% { transform: rotate(-62deg); } 92%, 100% { transform: rotate(0deg); } }
+#preloader .word { font-size: 26px; font-weight: 600; letter-spacing: -.9px; color: var(--ink); animation: rise .7s var(--ease) .25s both; }
+#preloader .bar { width: 120px; height: 3px; border-radius: 2px; background: rgba(1,88,203,.14); overflow: hidden; animation: rise .7s var(--ease) .4s both; }
+#preloader .bar i { display: block; width: 40%; height: 100%; border-radius: 2px; background: var(--blue); animation: slide 1.3s cubic-bezier(.5,0,.5,1) infinite; }
+@keyframes slide { from { transform: translateX(-110%); } to { transform: translateX(310%); } }
+html.ready #preloader { opacity: 0; visibility: hidden; pointer-events: none; }
+html.ready #preloader .mark { transform: scale(1.12); }
+@media (max-width: 760px) { .panel { top: auto; left: 0; width: 100%; max-height: 44%; } }
+@media (prefers-reduced-motion: reduce) { #preloader .arm, #preloader .ring, #preloader .bar i { animation: none; } #preloader .arm { transform: rotate(-62deg); } }

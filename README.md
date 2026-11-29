@@ -6,7 +6,7 @@ This repository holds two interactive 3D models of it. Both run in a browser wit
 
 | Page | What it is |
 |---|---|
-| `index.html` | The hand-built model: two prototypes and four concept designs (V3 Loop, V4 Monocoque, V5 Arc, V6 Blade), built from simple shapes placed by hand. Good for looking at ideas quickly. |
+| `index.html` | The hand-built model: two prototypes and four concept designs (Loop, Monocoque, Arc, Blade), built from simple shapes placed by hand. Good for looking at ideas quickly. |
 | `cad.html` | The CAD model: the same designs rebuilt as real solids. Every rigid body is one fused solid, joints are pins through holes, and each build writes an exact clash report. |
 
 ## Using the models
