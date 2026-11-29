@@ -24,11 +24,20 @@
   {
    "name": "cushion",
    "mat": "soft",
-   "attach": "fixed",
+   "attach": "seat",
    "side": "one",
    "tier": null,
    "addon": null,
    "file": "cushion.glb"
+  },
+  {
+   "name": "seat_pan",
+   "mat": "frame",
+   "attach": "seat",
+   "side": "one",
+   "tier": null,
+   "addon": null,
+   "file": "seat_pan.glb"
   },
   {
    "name": "grip0",

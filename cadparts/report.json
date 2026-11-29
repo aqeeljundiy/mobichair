@@ -1,16 +1,16 @@
 {
  "v3": {
   "log": [
-   "v3 frame: 1 solid(s), valid, 27 joints blended, 4 left sharp, 94 s",
-   "v3 frame volume 9604 cm3",
+   "v3 frame: 1 solid(s), valid, 27 joints blended, 4 left sharp, 89 s",
+   "v3 frame volume 8265 cm3",
    "v3 lift: 1 solid(s), valid, 2 joints blended, 0 left sharp, 3 s",
-   "clash check: 148 close pairs tested exactly in 118 s, 1 clashing",
-   "exported 49 parts and a STEP file"
+   "clash check: 163 close pairs tested exactly in 126 s, 1 clashing",
+   "exported 50 parts and a STEP file"
   ],
   "clashes": [
    "frame x arm: 2 mm3 at sitting near (-39, 666, 263)"
   ],
-  "seconds": 225
+  "seconds": 231
  },
  "p1": {
   "log": [
@@ -36,33 +36,33 @@
  },
  "v4": {
   "log": [
-   "v4 frame: 1 solid(s), valid, 28 joints blended, 3 left sharp, 84 s",
-   "v4 frame volume 12698 cm3",
+   "v4 frame: 1 solid(s), valid, 28 joints blended, 3 left sharp, 77 s",
+   "v4 frame volume 11359 cm3",
    "v4 lift: 1 solid(s), valid, 2 joints blended, 0 left sharp, 3 s",
-   "clash check: 146 close pairs tested exactly in 75 s, 0 clashing",
-   "exported 49 parts and a STEP file"
+   "clash check: 161 close pairs tested exactly in 79 s, 0 clashing",
+   "exported 50 parts and a STEP file"
   ],
   "clashes": [],
-  "seconds": 171
+  "seconds": 173
  },
  "v5": {
   "log": [
-   "v5 frame: 1 solid(s), valid, 28 joints blended, 4 left sharp, 75 s",
-   "v5 frame volume 12656 cm3",
+   "v5 frame: 1 solid(s), valid, 28 joints blended, 4 left sharp, 68 s",
+   "v5 frame volume 11317 cm3",
    "v5 lift: 1 solid(s), valid, 2 joints blended, 0 left sharp, 3 s",
-   "clash check: 150 close pairs tested exactly in 82 s, 0 clashing",
-   "exported 49 parts and a STEP file"
+   "clash check: 165 close pairs tested exactly in 85 s, 0 clashing",
+   "exported 50 parts and a STEP file"
   ],
   "clashes": [],
   "seconds": 169
  },
  "v6": {
   "log": [
-   "v6 frame: 1 solid(s), valid, 26 joints blended, 7 left sharp, 93 s",
-   "v6 frame volume 6497 cm3",
-   "v6 lift: 1 solid(s), valid, 2 joints blended, 0 left sharp, 2 s",
-   "clash check: 149 close pairs tested exactly in 93 s, 0 clashing",
-   "exported 49 parts and a STEP file"
+   "v6 frame: 1 solid(s), valid, 26 joints blended, 7 left sharp, 87 s",
+   "v6 frame volume 5158 cm3",
+   "v6 lift: 1 solid(s), valid, 2 joints blended, 0 left sharp, 3 s",
+   "clash check: 164 close pairs tested exactly in 96 s, 0 clashing",
+   "exported 50 parts and a STEP file"
   ],
   "clashes": [],
   "seconds": 198
