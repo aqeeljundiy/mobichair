@@ -163,3 +163,18 @@ html.ready #preloader { opacity: 0; visibility: hidden; pointer-events: none; }
 html.ready #preloader .mark { transform: scale(1.12); }
 @media (max-width: 760px) { .panel { top: auto; left: 0; width: 100%; max-height: 44%; } }
 @media (prefers-reduced-motion: reduce) { #preloader .arm, #preloader .ring, #preloader .bar i { animation: none; } #preloader .arm { transform: rotate(-62deg); } }
+
+/* ---------- phone: bottom sheet that tucks away ---------- */
+.sheet-toggle { display: none; }
+@media (max-width: 760px) {
+  .panel { padding-top: 6px; transition: transform .5s var(--ease), box-shadow .3s ease; will-change: transform; }
+  .panel.tucked { transform: translateY(calc(100% - 84px)); overflow: hidden; box-shadow: 0 -8px 30px -18px rgba(1,88,203,.45); }
+  .panel.tucked .brand { cursor: pointer; }
+  .sheet-toggle { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; margin: 0 0 6px; padding: 4px 0 2px; border: 0; background: none; box-shadow: none; border-radius: 12px; color: var(--muted); font-size: 11px; font-weight: 600; }
+  .sheet-toggle:hover { background: none; transform: none; }
+  .sheet-toggle i { display: block; width: 38px; height: 5px; border-radius: 3px; background: #cfd3dc; transition: background .2s ease, width .3s var(--ease); }
+  .sheet-toggle:active i { width: 52px; background: var(--blue); }
+  .sheet-toggle span { display: flex; align-items: center; gap: 5px; }
+  .sheet-toggle span::after { content: ""; width: 6px; height: 6px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .4s var(--ease); }
+  .panel.tucked .sheet-toggle span::after { transform: translateY(1px) rotate(225deg); }
+}

@@ -66,4 +66,21 @@
   // key hints as keycaps
   const hint = document.querySelector('.hint');
   if (hint) hint.innerHTML = '<span>Drag to rotate</span><span>Scroll to zoom</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</span><span><kbd>E</kbd><kbd>Q</kbd> up, down</span>';
+
+  // phone: the panel is a bottom sheet. A handle tucks it down to just the logo row, or brings it back up.
+  const tog = document.createElement('button'); tog.className = 'sheet-toggle'; tog.type = 'button';
+  tog.innerHTML = '<i></i><span>Hide menu</span>'; tog.setAttribute('aria-expanded', 'true');
+  panel.insertBefore(tog, panel.firstChild);
+  function tuck(on) {
+    panel.classList.toggle('tucked', on); tog.setAttribute('aria-expanded', String(!on));
+    tog.querySelector('span').textContent = on ? 'Show menu' : 'Hide menu';
+    if (on) panel.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  tog.addEventListener('click', () => tuck(!panel.classList.contains('tucked')));
+  // swipe the top of the sheet down to hide it, up to show it
+  let y0 = null;
+  panel.addEventListener('touchstart', e => { y0 = (panel.scrollTop <= 0 && e.touches[0].clientY - panel.getBoundingClientRect().top < 90) ? e.touches[0].clientY : null; }, { passive: true });
+  panel.addEventListener('touchend', e => { if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0; if (dy > 40) tuck(true); else if (dy < -40) tuck(false); y0 = null; }, { passive: true });
+  // tapping the logo row of a hidden sheet opens it again
+  const head = panel.querySelector('.brand'); if (head) head.addEventListener('click', e => { if (panel.classList.contains('tucked') && !e.target.closest('a')) tuck(false); });
 })();
