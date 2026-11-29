@@ -78,7 +78,7 @@
   .swatches button { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid rgba(20,23,28,.18); box-shadow: inset 0 0 0 2px #fff; }
   .swatches button:hover { transform: scale(1.08); }
 </style>
-<link rel="stylesheet" href="ui.css?v=4">
+<link rel="stylesheet" href="ui.css?v=5">
 </head>
 <body>
 <div id="preloader" role="status" aria-label="Loading MobiChair"><svg class="mark" viewBox="0 3 40 46" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" aria-hidden="true"><circle class="ring" cx="20" cy="30" r="13" pathLength="100"/><g class="arm"><path d="M20 30H33"/><circle cx="41.5" cy="30" r="3.6" fill="currentColor" stroke="none"/></g></svg><div class="word">MobiChair</div><div class="bar"><i></i></div></div>
@@ -992,7 +992,7 @@ for (const id of ['cPerson', 'cSeat', 'cWheels', 'cTags', 'cColor', 'cInside', '
 
 function resize() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h;
-  const narrow = w <= 760; camera.setViewOffset(w, h, narrow ? 0 : -184, narrow ? h * 0.2 : 0, w, h); camera.updateProjectionMatrix();
+  const narrow = w <= 760; const k = narrow ? (window.__sheetK || 0) : 0; camera.zoom = narrow ? 0.76 + 0.16 * k : 1; camera.setViewOffset(w, h, narrow ? 0 : -184, narrow ? h * (0.155 - 0.135 * k) : 0, w, h); camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
 
@@ -1034,6 +1034,6 @@ function tick(now) {
 apply(); btn(); requestAnimationFrame(tick); requestAnimationFrame(() => { window.__mobiReady = true; dispatchEvent(new Event('mobi-ready')); });
 window.__mobi = { THREE, versions, camera, controls, solve, G, setView, forcePerKg, pick: d => document.querySelector(`#design [data-v=${d}]`).click(), show: p => { goal = null; u = p; pose(p); slider.value = p * 1000; btn(); } };
 </script>
-<script src="ui.js?v=4" defer></script>
+<script src="ui.js?v=5" defer></script>
 </body>
 </html>

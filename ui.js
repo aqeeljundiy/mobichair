@@ -73,8 +73,19 @@
   panel.insertBefore(tog, panel.firstChild);
   function tuck(on) {
     panel.classList.toggle('tucked', on); tog.setAttribute('aria-expanded', String(!on));
-    tog.querySelector('span').textContent = on ? 'Show menu' : 'Hide menu';
+    tog.querySelector('span').textContent = on ? 'Show menu' : 'Hide menu'; frame(on ? 1 : 0);
     if (on) panel.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  // glide the 3D framing along with the sheet, so the chair grows into the freed space
+  let kAnim = 0;
+  function frame(to) {
+    const from = window.__sheetK || 0, t0 = performance.now(), id = ++kAnim;
+    (function step(now) {
+      if (id !== kAnim) return;
+      const p = Math.min(1, (now - t0) / 500), e = 1 - Math.pow(1 - p, 3);
+      window.__sheetK = from + (to - from) * e; dispatchEvent(new Event('resize'));
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
   }
   tog.addEventListener('click', () => tuck(!panel.classList.contains('tucked')));
   // swipe the top of the sheet down to hide it, up to show it

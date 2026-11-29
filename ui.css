@@ -178,3 +178,12 @@ html.ready #preloader .mark { transform: scale(1.12); }
   .sheet-toggle span::after { content: ""; width: 6px; height: 6px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .4s var(--ease); }
   .panel.tucked .sheet-toggle span::after { transform: translateY(1px) rotate(225deg); }
 }
+
+/* phone: slimmer controls so the chair gets the room */
+@media (max-width: 760px) {
+  .dock { top: 10px; width: calc(100% - 20px); padding: 6px 7px 6px 6px; gap: 8px; }
+  .dock #play { padding: 9px 16px; font-size: 13.5px; }
+  .dock #loop { padding: 9px 13px; font-size: 13px; }
+  .dock .track .top { font-size: 11px; }
+  .panel { padding-left: 16px; padding-right: 16px; }
+}
