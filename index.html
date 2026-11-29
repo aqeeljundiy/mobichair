@@ -116,6 +116,16 @@
   </div>
 
   <div class="group">
+    <div class="label"><span>Footrests</span></div>
+    <div class="seg" id="feet">
+      <button data-v="0" class="on">Down</button>
+      <button data-v="-1">Left up</button>
+      <button data-v="1">Right up</button>
+      <button data-v="2">Both up</button>
+    </div>
+  </div>
+
+  <div class="group">
     <div class="label"><span>Position</span><b><span id="posTxt">Sitting</span></b></div>
     <input id="pos" type="range" min="0" max="1000" value="0" aria-label="Position from sitting to standing">
     <div class="row" style="margin-top:10px">
@@ -539,7 +549,7 @@ function buildProto(v, fm, o) {
     tube(f, V([0.45, 0.505], z), V([0.45, 0.155], z), TR, fm);
     tube(f, V([-0.04, 0.30], z), V([0, 0.30], z), 0.02, fm);
     tube(f, V([0.45, 0.42], z), V(G.Q, z), 0.011, fm);
-    tube(f, V([0.45, 0.18], z), V([0.50, 0.05], sgn * 0.17), 0.011, fm);
+    tube(f, V([0.45, 0.18], z), V([0.50, 0.05], sgn * 0.186), 0.011, fm);
     tube(f, V([0.10, 0.44], z), V([0.10, 0.66], sgn * 0.262), 0.011, fm);                  // fixed push-off rail
     tube(f, V([0.36, 0.44], z), V([0.36, 0.66], sgn * 0.262), 0.011, fm);
     tube(f, V([0.08, 0.66], sgn * 0.262), V([0.38, 0.66], sgn * 0.262), 0.014, mat.tire);
@@ -553,7 +563,7 @@ function buildProto(v, fm, o) {
     tube(L, V([0.04, 0.68], zi), V([0.31, 0.68], zi), 0.016, mat.back);
   }
   for (const p of [[-0.04, 0.18], [0.45, 0.18], [-0.04, 0.40], [-0.04, 0.80]]) tube(f, V(p, -zf), V(p, zf), 0.011, fm);
-  box(f, 0.17, 0.018, 0.36, 0.585, 0.045, 0, fm);
+  footrest(v, f, 0.59, 0.048, 0.144, [[[0.502, 0.048, 0.144], [0.502, 0.048, 0.156], [0.50, 0.05, 0.186]]], fm);
   seatU(v.seat, mat.back, 0.007);
   tube(L, V([0.0, 0.53], -0.19), V([0.0, 0.53], 0.19), 0.013, v.m.lift);
   tube(L, V([-0.035, 0.96], -0.19), V([-0.035, 0.96], 0.19), 0.013, v.m.lift);
@@ -608,10 +618,20 @@ function fixedArm(v, sgn, px, py, fm, soft) {
   disc(v.fixed, px, py, sgn * zf, 0.021, 0.034, fm);
   boss(i, new THREE.Vector3(px, py, sgn * zf), new THREE.Vector3(0.07 - px, 0.69 - py, sgn * 0.019), 0.011, fm);
 }
-function footrest(f, w, y) {
-  // Why: the feet carry weight when standing and must not slide off. Checks: holds the whole foot heel to toe, raised lip behind the heels, round corners.
-  slab(f, 0.25, w, 0.016, 0.592, y, mat.dark);
-  box(f, 0.016, 0.03, w - 0.07, 0.476, y + 0.022, 0, mat.dark, 0.007);
+function xbar(parent, x, y, z, r, L, material) { const m = shadow(new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 24), material)); m.rotation.z = Math.PI / 2; m.position.set(x, y, z); parent.add(m); return m; }
+function footrest(v, f, x, y, hz, brackets, fm) {
+  // Why: the feet carry weight when standing and must not slide off, and to get in or out the space in front must be clear.
+  // Checks: whole foot heel to toe, raised lip behind the heels, one plate per foot, each flips up inward on a hinge
+  // along its outer edge (so it never swings into the frame), the hinge rod held by the frame at both ends.
+  v.footF = {}; v.footTop = y + 0.008;
+  for (const sgn of [1, -1]) {
+    const z = sgn * hz, o = new THREE.Group(), i = new THREE.Group(); o.position.set(0, y, z); i.position.set(0, -y, -z); o.add(i); f.add(o); v.footF[sgn] = o;
+    const pl = slab(i, 0.25, hz - 0.003, 0.016, x, y, mat.dark); pl.position.z = sgn * (hz + 0.003) / 2;
+    box(i, 0.016, 0.018, hz - 0.04, x - 0.118, y + 0.015, sgn * hz / 2, mat.dark, 0.006);         // heel stop, low enough to clear the frame when folded
+    xbar(i, x, y, z, 0.008, 0.12, mat.dark);                                                       // the plate's knuckle
+    xbar(f, x - 0.09, y, z, 0.008, 0.054, fm); xbar(f, x + 0.09, y, z, 0.008, 0.054, fm);          // the frame's knuckles, one each end
+    for (const b of brackets) bent(f, b.map(p => [p[0], p[1], sgn * p[2]]), 0.008, 0.005, fm);
+  }
 }
 function brake(f, sgn, fm) {
   // Why: the chair must not roll while the rider transfers, pushes up or stands.
@@ -678,7 +698,7 @@ const v3 = version({ casterX: 0.40, st: ST_CLEAN, base: { lift: C3, leg: C3, spr
     wheelX(sgn === 1 ? v3.wheelsNear : f, sgn, { kind: 'spokes', n: 3, spoke: mat.dark, rim: mat.dark });
   }
   for (const p of [[-0.04, 0.40], [0.44, 0.22]]) tube(f, V(p, -zf), V(p, zf), 0.012, f3);
-  footrest(f, 0.37, 0.052);
+  footrest(v3, f, 0.592, 0.080, 0.163, [[[0.682, 0.080, 0.163], [0.682, 0.080, 0.17], [0.682, 0.055, 0.19]]], f3);
   cleanSeat(v3, f3, soft3); cleanLift(v3, soft3, { back: 'hoop', mesh: meshFabric(0x2c3036, 150) });
 }
 
@@ -699,7 +719,7 @@ const v4 = version({ casterX: 0.40, st: ST_CLEAN, base: { lift: C4, leg: C4, spr
     wheelX(sgn === 1 ? v4.wheelsNear : f, sgn, { kind: 'spokes', n: 5, w: 0.034, spoke: mat.dark, rim: mat.dark });
   }
   for (const p of [[-0.03, 0.42], [0.40, 0.15]]) tube(f, V(p, -0.241), V(p, 0.241), 0.012, v4.m.lift);
-  footrest(f, 0.47, 0.048);
+  footrest(v4, f, 0.600, 0.048, 0.210, [[[0.69, 0.048, 0.210], [0.69, 0.048, 0.222], [0.69, 0.044, 0.24]], [[0.51, 0.048, 0.210], [0.51, 0.048, 0.224], [0.51, 0.09, 0.24]]], v4.m.lift);
   cleanSeat(v4, v4.m.lift, soft4); cleanLift(v4, soft4, { back: 'shell' });
 }
 
@@ -721,7 +741,7 @@ const v5 = version({ casterX: 0.42, st: ST_CLEAN, base: { lift: C5, leg: C5, spr
     wheelX(sgn === 1 ? v5.wheelsNear : f, sgn, { kind: 'disc', spoke: M(0x565b64, { metalness: 0.8, roughness: 0.3 }), rim: mat.rim, hub: white5 });
   }
   for (const p of [[-0.03, 0.42], [0.42, 0.15]]) tube(f, V(p, -0.241), V(p, 0.241), 0.012, f5);
-  footrest(f, 0.37, 0.056);
+  footrest(v5, f, 0.592, 0.082, 0.164, [[[0.682, 0.082, 0.164], [0.682, 0.082, 0.171], [0.682, 0.058, 0.19]]], f5);
   cleanSeat(v5, f5, soft5); cleanLift(v5, soft5, { back: 'shell', accent: white5 });
 }
 
@@ -744,7 +764,7 @@ const v6 = version({ casterX: 0.44, st: { barW: 0.034, barT: 0.008, linkW: 0.024
     wheelX(sgn === 1 ? v6.wheelsNear : f, sgn, { kind: 'spokes', n: 3, w: 0.03, spoke: f6, rim: mat.dark, hub: mat.dark });
   }
   for (const p of [[0.45, 0.247], [0.02, 0.285], [-0.10, 0.816]]) tube(f, V(p, -zf), V(p, zf), 0.011, f6);
-  footrest(f, 0.40, 0.046); tube(f, V([0.64, 0.05], -zf), V([0.64, 0.05], zf), 0.011, f6);
+  footrest(v6, f, 0.592, 0.050, 0.198, [[[0.682, 0.05, 0.198], [0.682, 0.04, 0.198], [0.662, 0.03, 0.198]]], f6); tube(f, V([0.66, 0.028], -zf), V([0.66, 0.028], zf), 0.011, f6);   // front cross tube runs under the footrests
   cleanSeat(v6, f6, soft6, 0.014); cleanLift(v6, soft6, { back: 'blades', arm: 'flat', saddle: leather(M(0x1c1e22)) });
 }
 const versions = { p1, p2, v3, v4, v5, v6 };
@@ -896,7 +916,13 @@ name('Battery', () => tierNow() !== 'manual' ? new THREE.Vector3(0.16, 0.285, 0)
 /* ---------- pose ---------- */
 const $ = id => document.getElementById(id);
 let mass = 70, fs = 1300, tier = 'manual', u = 0, shown = 0, goal = null, looping = false;
+let footUp = 0, hipNow = null; const footNow = { 1: 0, [-1]: 0 };
 const tierNow = () => versions[design].tier || tier;
+function legsPose() {                                 // each foot drops to the floor when its footrest is folded
+  if (!hipNow) return;
+  for (const l of legs) { const sg = l.sgn, z = sg * 0.09, rise = Math.max(0, (versions[design].footTop || 0.065) - 0.065), dn = (0.063 + rise) * footNow[sg] - rise, ank = [G.ankle[0], G.ankle[1] - dn], ks = cc(hipNow, G.thigh, ank, G.shank), knee = ks[0][0] > ks[1][0] ? ks[0] : ks[1];
+    l.thigh.set(V(hipNow, z), V(knee, z)); l.shank.set(V(knee, z), V(ank, z)); l.foot.position.y = 0.10 - dn; }
+}
 function pose(uu) {
   shown = uu;
   const t = uu * G.TH, s = solve(t); cur = s;
@@ -917,8 +943,7 @@ function pose(uu) {
     [[G.P6, zi], [G.P7, zi], [s.B6, zi], [s.B7, zi], [G.A, zi], [s.Sp, zi], [s.E, zi], [s.Gp, zi], [s.T, zo], [s.M, zo], [G.F, zo]].forEach((p, i) => sd.pins[i].position.set(p[0][0], p[0][1], sd.sgn * PINZ[i][0]));
   }
   const hip = [HIP0[0] + off.x, HIP0[1] + off.y];
-  const ks = cc(hip, G.thigh, G.ankle, G.shank); const knee = ks[0][0] > ks[1][0] ? ks[0] : ks[1];
-  for (const l of legs) { const z = l.sgn * 0.09; l.thigh.set(V(hip, z), V(knee, z)); l.shank.set(V(knee, z), V(G.ankle, z)); }
+  hipNow = hip; legsPose();
   $('sAngle').textContent = (t * 180 / Math.PI).toFixed(0);
   $('sSaddle').textContent = ((0.50 + off.y) * 100).toFixed(0);
   $('sLen').textContent = (s.L * 1000).toFixed(0);
@@ -943,6 +968,7 @@ function apply() {                                    // design, tier and displa
   $('addonGroup').style.display = v.gBelt ? '' : 'none';
   if (v.gBelt) { v.gBelt.visible = $('cBelt').checked; v.gKnee.visible = $('cKnee').checked; v.gHead.visible = $('cHead').checked;
     v.gBag.visible = $('cBag').checked && !el; v.gCup.visible = $('cCup').checked; v.gTip.visible = $('cTip').checked || drive; v.gDrive.visible = v.gJoy.visible = drive; v.gCalf.visible = $('cCalf').checked; v.gPhone.visible = $('cPhone').checked; }
+  legsPose();
   $('weights').innerHTML = v.w.map(([k, kg]) => `<div class="stat"><div class="k">${k}</div><div class="v num">about ${kg + (!v.tier && el ? (drive ? 12 : 3) : 0)}<small>kg</small></div></div>`).join('');
   verdict();
 }
@@ -966,7 +992,7 @@ function verdict() {
 
 /* ---------- controls ---------- */
 const slider = $('pos');
-slider.addEventListener('input', () => { if (slider.value > 20) { if (gateOpen) setGate(0); if (armUp) setArms(0); } goal = null; looping = false; $('loop').classList.remove('primary'); u = slider.value / 1000; pose(u); btn(); });
+slider.addEventListener('input', () => { if (slider.value > 20) { if (gateOpen) setGate(0); if (armUp) setArms(0); if (footUp) setFeet(0); } goal = null; looping = false; $('loop').classList.remove('primary'); u = slider.value / 1000; pose(u); btn(); });
 function btn() { $('play').textContent = shown > 0.5 ? 'Sit down' : 'Stand up'; }
 let gateSide = 1, gateOpen = 0, gateNow = 0;
 function setGate(val) {                               // 0 latched, -1 open to the rider's left, 1 open to the right
@@ -980,7 +1006,11 @@ function setArms(val) {                               // 0 both down, -1 left up
   if (val && shown > 0.02) val = 0;
   armUp = val; for (const b of $('arms').children) b.classList.toggle('on', +b.dataset.v === val);
 }
-function go(g) { if (g) { setGate(0); setArms(0); } u = shown; goal = g; }
+function setFeet(val) {                               // 0 both down, -1 left up, 1 right up, 2 both up; only while seated
+  if (val && shown > 0.02) val = 0;
+  footUp = val; for (const b of $('feet').children) b.classList.toggle('on', +b.dataset.v === val);
+}
+function go(g) { if (g) { setGate(0); setArms(0); setFeet(0); } u = shown; goal = g; }
 $('play').addEventListener('click', () => { looping = false; $('loop').classList.remove('primary'); go(shown > 0.5 ? 0 : 1); });
 $('loop').addEventListener('click', () => { looping = !looping; $('loop').classList.toggle('primary', looping); if (looping) go(shown > 0.5 ? 0 : 1); else goal = null; });
 $('mass').addEventListener('input', e => { mass = +e.target.value; $('massTxt').textContent = mass; verdict(); });
@@ -989,6 +1019,7 @@ function seg(id, fn) { $(id).addEventListener('click', e => { const b = e.target
 seg('tier', v => { tier = v; apply(); });
 seg('design', v => { design = v; apply(); });
 $('arms').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setArms(+b.dataset.v); });
+$('feet').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFeet(+b.dataset.v); });
 $('gate').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setGate(+b.dataset.v); });
 $('paint').addEventListener('click', e => { const b = e.target.closest('button'), v = versions[design]; if (!b || !v.paint) return; const c = parseInt(b.dataset.c, 16);
   for (const m of v.paint) m.color.set(c); v.base.lift = v.base.leg = c; apply(); });
@@ -1027,6 +1058,10 @@ function tick(now) {
     if (v.armF) { v.armF[sg].rotation.z = armNow[sg] * 1.5; v.hand[sg].rotation.z = armNow[sg] * 1.5; } }
   { const v = versions[design]; if (v.gate) { v.gate.position.set(0.50, 0, gateSide * zf); v.gateIn.position.set(-0.50, 0, -gateSide * zf); v.gate.rotation.y = -gateSide * gateNow * 1.95;
     for (const e of [1, -1]) v.catch[e].rotation.y = e === -gateSide ? e * 1.25 * Math.min(1, gateNow * 4) : 0; } }
+  { const v = versions[design]; let mv = false;
+    for (const sg of [1, -1]) { const d0 = footNow[sg]; footNow[sg] += ((footUp === 2 || footUp === sg ? 1 : 0) - d0) * Math.min(1, dt * 5); if (Math.abs(footNow[sg] - d0) > 1e-5) mv = true;
+      if (v.footF) v.footF[sg].rotation.x = sg * footNow[sg] * 1.536; }
+    if (mv) legsPose(); }
   fly(dt); controls.update(); renderer.render(scene, camera);
   const showNum = $('cTags').checked, showName = $('cNames').checked;
   for (const t of tags) { const p = (t.named ? showName : showNum) ? t.fn() : null; if (!p) { t.el.style.display = 'none'; continue; }

@@ -22,6 +22,19 @@
    "file": "frame.glb"
   },
   {
+   "name": "footplate",
+   "mat": "dark",
+   "attach": "foot",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "pivot": [
+    82.0,
+    164
+   ],
+   "file": "footplate.glb"
+  },
+  {
    "name": "cushion",
    "mat": "soft",
    "attach": "seat",

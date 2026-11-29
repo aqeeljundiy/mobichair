@@ -29,9 +29,13 @@ def assemble(d, log):
                m(pin(d['arm'][0], d['arm'][1], fz, Z_ARM + 12)), m(zcyl(0, 300, fz, 289.5, 12)), m(zcyl(300, 440, fz, 291.5, 8)),
                m(tube([(d['tip'][0], d['tip'][1], fz), (-150, 125, 165), (-190, 117, 165)], 11, bend=30))]
     frame = fuse(fr, blend=d.get('blend', 6), log=log, name=d['id'] + ' frame')
+    hinge = d['foot']['parts']                       # footrest hinge rods and brackets: joined without blending (the kernel crashes on these blends)
+    for hp in hinge: frame = frame + hp
+    fr = fr + hinge
     frame = frame - zcyl(Q[0], Q[1], fz - 30, fz + 30, 6.0) - zcyl(Q[0], Q[1], -fz - 30, -fz + 30, 6.0)          # lever shaft holes
     log.append('%s frame volume %.0f cm3' % (d['id'], frame.volume / 1000))
     items.append(item('frame', frame, 'frame', src=fr))
+    ft_ = d['foot']; items.append(item('footplate', ft_['shape'], 'dark', attach='foot', side='both', pivot=[ft_['hy'], ft_['hz']]))
     items.append(item('cushion', P.cushion(), 'soft', attach='seat'))
     items.append(item('seat_pan', P.seat_tilt(), 'frame', attach='seat'))
     for i, g in enumerate(d['grips']): items.append(item('grip%d' % i, g, 'grip', side='both'))
@@ -84,9 +88,15 @@ def assemble(d, log):
 
 
 # ---------------- clash check ----------------
-def placed(it, s, off):
-    """The part where it actually is for linkage state s (lift offset off). Linkage parts are built in their own frame."""
+FOLD = 88.0             # footrest flipped up, degrees
+
+
+def placed(it, s, off, fold=0.0):
+    """The part where it actually is for linkage state s (lift offset off). Linkage parts are built in their own frame.
+    fold: footrest angle in degrees (0 down)."""
     sh = it['shape']; at = it['attach']
+    if at == 'foot':
+        hy, hz = it['pivot']; return Pos(0, hy, hz) * (Rot(fold, 0, 0) * (Pos(0, -hy, -hz) * sh))
     if it['side'] == 'L': sh = mirror_z(sh)           # fitted on the rider's left only
     if at in ('lift', 'hand'): return Pos(off[0], off[1], 0) * sh
     if at == 'seat': return Pos(P6[0], P6[1], 0) * (Rot(0, 0, -math.degrees(s['theta'])) * (Pos(-P6[0], -P6[1], 0) * sh))   # tilts with the upper lift bar
@@ -106,7 +116,7 @@ def placed(it, s, off):
 
 
 def moves(it):
-    return it['attach'] in ('lift', 'hand', 'link', 'seat')
+    return it['attach'] in ('lift', 'hand', 'link', 'seat', 'foot')
 
 
 def clash_check(items, log, tiers=('manual', 'power', 'drive')):
@@ -121,9 +131,10 @@ def clash_check(items, log, tiers=('manual', 'power', 'drive')):
     for tier, addons in passes:
         if tier not in tiers: continue
         act = [it for it in items if active(it, tier, addons)]
-        for u in (0.0, 0.5, 1.0):
-            s = solve(u * TH); off = (s['B7'][0] - B7_0[0], s['B7'][1] - B7_0[1])
-            pl = [(it, placed(it, s, off)) for it in act]; bb = [p.bounding_box() for _, p in pl]
+        for u in (0.0, 0.5, 1.0, 'fold'):             # the footrests only fold while seated
+            uu = 0.0 if u == 'fold' else u; fold = FOLD if u == 'fold' else 0.0
+            s = solve(uu * TH); off = (s['B7'][0] - B7_0[0], s['B7'][1] - B7_0[1])
+            pl = [(it, placed(it, s, off, fold)) for it in act]; bb = [p.bounding_box() for _, p in pl]
             for i in range(len(pl)):
                 for j in range(i + 1, len(pl)):
                     a, b = pl[i][0], pl[j][0]
@@ -158,7 +169,7 @@ def clash_check(items, log, tiers=('manual', 'power', 'drive')):
                         k2 = (a['name'], b['name'])
                         if k2 not in found or vol > found[k2][0]:
                             c = inter.center() if vol > 0 else None
-                            found[k2] = (vol, "%s x %s: %.0f mm3 at %s%s" % (a['name'], b['name'], vol, "sitting" if u == 0 else "mid-lift" if u == 0.5 else "standing",
+                            found[k2] = (vol, "%s x %s: %.0f mm3 at %s%s" % (a['name'], b['name'], vol, "footrests folded" if u == 'fold' else "sitting" if u == 0 else "mid-lift" if u == 0.5 else "standing",
                                          (" near (%.0f, %.0f, %.0f)" % (c.X, c.Y, c.Z)) if c else " (check failed)"))
     log.append("clash check: %d close pairs tested exactly in %.0f s, %d clashing" % (npairs, time.time() - t0, len(found)))
     return sorted(found.values(), reverse=True)
