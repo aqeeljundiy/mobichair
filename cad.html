@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MobiChair CAD model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Google+Sans+Flex:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eef0f2; --panel: #ffffff; --ink: #14171c; --muted: #646b76; --line: #e2e5ea;
+    --accent: #e8622c; --lift: #e8622c; --leg: #0f8f86; --spring: #c7332f; --frame: #2b2f36;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 14px; overflow: hidden; }
+  .num { font-family: "Google Sans Flex", "Plus Jakarta Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  #stage { position: fixed; inset: 0; }
+  canvas { display: block; }
+  #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .tag { position: absolute; transform: translate(-50%, -50%); background: #14171c; color: #fff; font-size: 11px; font-weight: 600;
+    min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 2px rgba(255,255,255,.85); white-space: nowrap; }
+  .panel { position: fixed; top: 16px; left: 16px; width: 320px; max-height: calc(100% - 32px); overflow: auto;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px;
+    box-shadow: 0 10px 30px rgba(20,23,28,.08); }
+  h1 { font-size: 17px; font-weight: 700; margin: 0 0 2px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; line-height: 1.45; }
+  .group { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  .label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .label b { color: var(--ink); font-weight: 600; }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+  .row { display: flex; gap: 8px; }
+  button { font: inherit; font-weight: 600; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 10px;
+    padding: 9px 12px; cursor: pointer; flex: 1; transition: background .12s, border-color .12s, color .12s; }
+  button:hover { background: #f5f6f8; }
+  button:active { background: #e9ebef; }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button.primary:hover { background: #2a2f38; }
+  .seg { display: flex; background: #f1f2f5; border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg button { border: 0; background: transparent; padding: 7px 8px; border-radius: 8px; color: var(--muted); }
+  .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(20,23,28,.12); }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+  .checks label { display: flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; }
+  .checks input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { background: #f6f7f9; border-radius: 10px; padding: 9px 10px; }
+  .stat .k { font-size: 11.5px; color: var(--muted); }
+  .stat .v { font-size: 16px; font-weight: 600; margin-top: 2px; }
+  .stat .v small { font-size: 11.5px; font-weight: 500; color: var(--muted); margin-left: 2px; }
+  .verdict { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: var(--ink); background: #fff6f1; border: 1px solid #f6d9c9; border-radius: 10px; padding: 9px 10px; }
+  .legend { display: grid; gap: 6px; font-size: 12.5px; }
+  .legend div { display: flex; align-items: center; gap: 8px; }
+  .sw { width: 22px; height: 6px; border-radius: 3px; flex: none; }
+  .note { color: var(--muted); font-size: 11.5px; line-height: 1.5; margin-top: 10px; }
+  .hint { position: fixed; right: 16px; bottom: 14px; color: var(--muted); font-size: 12px; background: rgba(255,255,255,.8); padding: 6px 10px; border-radius: 8px; }
+  #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--muted); }
+  @media (max-width: 760px) {
+    .panel { top: auto; bottom: 0; left: 0; width: 100%; max-height: 46%; border-radius: var(--radius) var(--radius) 0 0; padding: 14px 16px; }
+    .hint { display: none; }
+  }
+
+  .pick { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .pick button { padding: 8px 6px; display: flex; flex-direction: column; gap: 1px; align-items: flex-start; text-align: left; border-radius: 10px; }
+  .pick button b { font-size: 13px; font-weight: 700; }
+  .pick button span { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+  .pick button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .pick button.on span { color: #c9ced6; }
+  details summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--muted); list-style: none; display: flex; justify-content: space-between; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "Show"; font-weight: 500; }
+  details[open] summary::after { content: "Hide"; }
+  .tag.name { background: rgba(255,255,255,.94); color: #14171c; font-weight: 600; font-size: 11.5px; height: 22px; padding: 0 9px; border-radius: 11px; box-shadow: 0 1px 4px rgba(20,23,28,.18); }
+  .swatches { display: flex; gap: 8px; }
+  .swatches button { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid rgba(20,23,28,.18); box-shadow: inset 0 0 0 2px #fff; }
+  .swatches button:hover { transform: scale(1.08); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="labels"></div>
+<div id="err">The 3D view could not load. This page needs an internet connection the first time, to fetch the 3D library.</div>
+
+<div class="panel">
+  <h1>MobiChair</h1>
+  <p class="sub">Drag to rotate, scroll to zoom. Move with W A S D, up and down with E and Q. Built as real CAD solids. <a href="index.html">Open the hand-built version</a></p>
+
+  <div class="pick" id="design">
+    <button data-v="p1"><b>Prototype</b><span>Manual</span></button>
+    <button data-v="p2"><b>Prototype</b><span>Electric</span></button>
+    <button data-v="v3" class="on"><b>V3</b><span>Loop</span></button>
+    <button data-v="v4"><b>V4</b><span>Monocoque</span></button>
+    <button data-v="v5"><b>V5</b><span>Arc</span></button>
+    <button data-v="v6"><b>V6</b><span>Blade</span></button>
+  </div>
+  <p class="note" id="designNote" style="margin:10px 0 0"></p>
+
+  <div class="group" id="tierGroup">
+    <div class="seg" id="tier">
+      <button data-v="manual" class="on">Manual</button>
+      <button data-v="power">Power lift</button>
+      <button data-v="drive">Lift + drive</button>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="label"><span>Position</span><b><span id="posTxt">Sitting</span></b></div>
+    <input id="pos" type="range" min="0" max="1000" value="0" aria-label="Position from sitting to standing">
+    <div class="row" style="margin-top:10px">
+      <button id="play" class="primary">Stand up</button>
+      <button id="loop">Loop</button>
+    </div>
+    <div class="checks" style="margin-top:12px">
+      <label><input type="checkbox" id="cPerson" checked> Person</label>
+      <label><input type="checkbox" id="cNames"> Labels</label>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="label"><span>Add-ons</span></div>
+    <div class="checks" id="addons">
+      <label><input type="checkbox" data-a="belt" checked> Chest belt</label>
+      <label><input type="checkbox" data-a="knee" checked> Knee support</label>
+      <label><input type="checkbox" data-a="head"> Headrest</label>
+      <label><input type="checkbox" data-a="calf"> Calf strap</label>
+      <label><input type="checkbox" data-a="tip"> Anti-tip wheels</label>
+      <label><input type="checkbox" data-a="cup"> Cup holder</label>
+      <label><input type="checkbox" data-a="phone"> Phone mount</label>
+      <label><input type="checkbox" data-a="bag"> Under-seat bag</label>
+    </div>
+    <div class="label" style="margin-top:14px"><span>Knee support gate</span></div>
+    <div class="seg" id="gate">
+      <button data-v="0" class="on">Latched</button>
+      <button data-v="-1">Open left</button>
+      <button data-v="1">Open right</button>
+    </div>
+    <div class="label" style="margin-top:14px"><span>Armrests</span></div>
+    <div class="seg" id="arms">
+      <button data-v="0" class="on">Down</button>
+      <button data-v="-1">Left up</button>
+      <button data-v="1">Right up</button>
+    </div>
+    <div class="label" style="margin-top:14px"><span>Frame colour</span></div>
+    <div class="swatches" id="paint">
+      <button data-c="d4d8dd" style="background:#d4d8dd" aria-label="Silver"></button>
+      <button data-c="f1f2f4" style="background:#f1f2f4" aria-label="White"></button>
+      <button data-c="2d3036" style="background:#2d3036" aria-label="Graphite"></button>
+      <button data-c="cfc6b4" style="background:#cfc6b4" aria-label="Sand"></button>
+      <button data-c="7a8b7c" style="background:#7a8b7c" aria-label="Sage"></button>
+      <button data-c="a8342f" style="background:#a8342f" aria-label="Red"></button>
+    </div>
+  </div>
+
+  <details class="group">
+    <summary>Engineering details</summary>
+    <div style="margin-top:12px">
+      <div class="label"><span>Clash check on the CAD model</span></div>
+      <div class="verdict" id="clash" style="margin:0 0 14px"></div>
+      <div class="label"><span>User weight</span><b><span class="num" id="massTxt">70</span> kg</b></div>
+      <input id="mass" type="range" min="40" max="130" value="70" aria-label="User weight">
+      <div id="springRow" style="margin-top:12px">
+        <div class="label"><span>Gas spring force, both sides together</span><b><span class="num" id="fsTxt">1300</span> N</b></div>
+        <input id="fs" type="range" min="400" max="3000" step="50" value="1300" aria-label="Gas spring force">
+      </div>
+      <div class="stats" style="margin-top:12px">
+        <div class="stat"><div class="k">Lift arm angle</div><div class="v num"><span id="sAngle">0</span><small>°</small></div></div>
+        <div class="stat"><div class="k">Saddle height</div><div class="v num"><span id="sSaddle">50</span><small>cm</small></div></div>
+        <div class="stat"><div class="k" id="kLen">Spring length</div><div class="v num"><span id="sLen">0</span><small>mm</small></div></div>
+        <div class="stat"><div class="k">Stroke needed</div><div class="v num"><span id="sStroke">0</span><small>mm</small></div></div>
+        <div class="stat"><div class="k">Force to hold user here</div><div class="v num"><span id="sForce">0</span><small>N</small></div></div>
+        <div class="stat"><div class="k">Support leg above floor</div><div class="v num"><span id="sFoot">0</span><small>mm</small></div></div>
+      </div>
+      <div class="verdict" id="verdict"></div>
+      <p class="note">Every rigid body is one fused solid and joints are pins through holes. STEP files for each design are in the <b>cadparts</b> folder. Dimensions are a first estimate for an adult about 170 cm tall. Strength and safety are not checked here. The earlier hand-built model is <a href="index.html">here</a>.</p>
+    </div>
+  </details>
+</div>
+<div class="hint" id="hint">Drag to rotate · scroll to zoom · W A S D to move · E Q up and down · Shift faster</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+/* ---------- mechanism (metres), identical numbers to cad/common.py ---------- */
+const G = { TH: 58 * Math.PI / 180, R: 0.40, P7: [0.42, 0.44], P6: [0.44, 0.49], A: [0.34, 0.18], s: 0.24, e: 0.0636, Q: [0.4734, 0.4072],
+  g: 0.0731, l8: 0.1195, beta: 3.382, r: 0.0633, F: [0.4466, 0.2860], a: 0.2063, l10: 0.1465, Lg: 0.4718, zW: 0.305, postX: 0.515, zf: 0.235,
+  ankle: [0.56, 0.13], thigh: 0.43, shank: 0.42 };
+function cc(c1, r1, c2, r2) { const dx = c2[0] - c1[0], dy = c2[1] - c1[1], d = Math.hypot(dx, dy), x = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r1 * r1 - x * x)), ex = dx / d, ey = dy / d;
+  return [[c1[0] + x * ex - h * ey, c1[1] + x * ey + h * ex], [c1[0] + x * ex + h * ey, c1[1] + x * ey - h * ex]]; }
+function solve(t) { const d = [-Math.cos(t), Math.sin(t)], at = (p, k) => [p[0] + k * d[0], p[1] + k * d[1]];
+  const B7 = at(G.P7, G.R), B6 = at(G.P6, G.R), Sp = at(G.P7, G.s), E = at(G.P7, G.e);
+  const gs = cc(G.Q, G.g, E, G.l8), Gp = gs[0][0] < gs[1][0] ? gs[0] : gs[1], psi = Math.atan2(Gp[1] - G.Q[1], Gp[0] - G.Q[0]);
+  const T = [G.Q[0] + G.r * Math.cos(psi + G.beta), G.Q[1] + G.r * Math.sin(psi + G.beta)];
+  const ms = cc(T, G.a, G.F, G.l10), M = ms[0][0] > ms[1][0] ? ms[0] : ms[1], leg = Math.atan2(M[1] - T[1], M[0] - T[0]);
+  const foot = [T[0] + G.Lg * Math.cos(leg), T[1] + G.Lg * Math.sin(leg)];
+  return { B7, B6, Sp, E, Gp, psi, T, M, leg, foot, L: Math.hypot(Sp[0] - G.A[0], Sp[1] - G.A[1]) }; }
+const S0 = solve(0), S1 = solve(G.TH), B0 = S0.B7;
+const dL = t => (solve(t + 1e-4).L - solve(t - 1e-4).L) / 2e-4, forcePerKg = t => 9.81 * G.R * Math.cos(t) / dL(t);
+
+/* ---------- scene ---------- */
+const stage = document.getElementById('stage'); let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { document.getElementById('err').style.display = 'flex'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xeef0f2);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 100), controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 0.6; controls.maxDistance = 8; controls.maxPolarAngle = Math.PI * 0.52;
+function setView() { camera.position.set(3.0, 1.75, 3.3); controls.target.set(0.22, 0.82, 0); controls.update(); } setView();
+scene.add(new THREE.HemisphereLight(0xffffff, 0xc9ced6, 0.35));
+const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(1.6, 3.2, 2.2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -1.6, right: 1.6, top: 2.2, bottom: -0.4, near: 0.5, far: 8 }); sun.shadow.bias = -0.0004; scene.add(sun);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 64), new THREE.ShadowMaterial({ opacity: 0.32 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/monochrome_studio_02_1k.hdr', t => { t.mapping = THREE.EquirectangularReflectionMapping; scene.environment = t; sun.intensity = 1.0; });
+
+/* ---------- materials ---------- */
+const M = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.55, metalness: 0.15, ...o });
+function canvasTex(size, draw, rx, ry) { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t; }
+const meshTex = canvasTex(32, (g, n) => { g.clearRect(0, 0, n, n); g.strokeStyle = '#fff'; g.lineWidth = 5; g.strokeRect(0, 0, n, n); }, 150, 150);
+const webTex = canvasTex(32, (g, n) => { g.fillStyle = '#fff'; g.fillRect(0, 0, n, n); for (let x = 0; x < n; x += 4) { g.fillStyle = '#b9b9b9'; g.fillRect(x, 0, 2, n); } }, 60, 60);
+const WHITE = new THREE.Color(0xffffff), fabricMats = [], leatherMats = [];
+function fabric(m) { Object.assign(m, { roughness: 1, metalness: 0, sheen: 1, sheenRoughness: 0.55 }); m.sheenColor = m.color.clone().lerp(WHITE, 0.4); fabricMats.push(m); return m; }
+function leather(m) { Object.assign(m, { roughness: 0.6, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.5 }); leatherMats.push(m); return m; }
+function realSurface(id, rep, mats, k) { const L = new THREE.TextureLoader(), base = 'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/' + id + '/' + id;
+  Promise.all([L.loadAsync(base + '_nor_gl_1k.jpg'), L.loadAsync(base + '_rough_1k.jpg')]).then(([n, r]) => { for (const t of [n, r]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 8; }
+    for (const m of mats) { m.normalMap = n; m.normalScale.set(k, k); m.roughnessMap = r; m.roughness = 1; m.needsUpdate = true; } }).catch(() => {}); }
+const LOOKS = {
+  p1: { frame: 0xc4222b, metal: 0.25, rough: 0.45, soft: 0x2a2d32, leather: 0x2a2d32, wheel: 0x24272c, tier: 'manual', note: 'The current red prototype, rebuilt as CAD solids: welded round tube, gas spring and ratchet, every link exposed.' },
+  p2: { frame: 0xcdd2d8, metal: 0.85, rough: 0.22, soft: 0x2a2d32, leather: 0x2a2d32, wheel: 0xbfc4cb, tier: 'power', web: 0x35b24a, note: 'The electric prototype, rebuilt as CAD solids: chrome tube, chest harness, joystick, actuator and battery. It is shown on the saddle linkage; the real one lifts the whole seat.' },
+  v3: { frame: 0xd4d8dd, metal: 0.55, rough: 0.38, soft: 0x2c3036, leather: 0x2c3036, wheel: 0x24272c, note: 'One continuous bent tube makes the handles, back, base and footrest. A side panel carries the pivots and hides the spring. The backrest is a single hoop with stretched mesh.' },
+  v4: { frame: 0xf1f2f4, metal: 0.1, rough: 0.5, soft: 0x1f2226, leather: 0x1f2226, wheel: 0x24272c, note: 'Each side is one sculpted white frame carrying the seat, footrest and every pivot, with a window cut out to save weight. The sides stop at seat height so the rider is not walled in.' },
+  v5: { frame: 0x2d3036, metal: 0.3, rough: 0.5, soft: 0xdfe1e4, leather: 0xdfe1e4, wheel: 0x565b64, note: 'Matte charcoal body with a light seat. A curved tube runs up into the push handle, the front is left open for getting in and out, and the wheels are discs.' },
+  v6: { frame: 0xc9cdd2, metal: 0.75, rough: 0.32, soft: 0x7d8189, leather: 0x1c1e22, wheel: 0xc9cdd2, note: 'Nothing is hidden. Each side is three flat steel bands joined flush, with pins only where something moves, so the mechanism is the design.' },
+};
+function makeMats(L) { return {
+  frame: M(L.frame, { metalness: L.metal, roughness: L.rough }), soft: fabric(M(L.soft)), leather: leather(M(L.leather)),
+  mesh: new THREE.MeshPhysicalMaterial({ color: L.soft, roughness: 1, metalness: 0, map: meshTex, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide }),
+  rubber: M(0x17181b, { roughness: 0.93, metalness: 0 }), grip: M(0x202226, { roughness: 0.9, metalness: 0 }), dark: M(0x1d1f23, { roughness: 0.6, metalness: 0.3 }),
+  light: M(0xf2f3f5, { roughness: 0.45, metalness: 0 }), accent: M(0xe8622c, { roughness: 0.5 }), chrome: M(0xd9dde2, { metalness: 0.95, roughness: 0.2 }),
+  spring: M(0x24272c, { metalness: 0.3, roughness: 0.4 }), actuator: M(0x9aa0a8, { metalness: 0.75, roughness: 0.3 }),
+  webbing: Object.assign(M(L.web || 0x30343a, { roughness: 0.9, metalness: 0, map: webTex, side: THREE.DoubleSide }), {}), wheel: M(L.wheel, { metalness: 0.5, roughness: 0.4 }) }; }
+function boxUV(geo) {                                 // CAD meshes have no texture coordinates: project them from the three axes
+  const p = geo.attributes.position, n = geo.attributes.normal, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));
+    if (ax >= ay && ax >= az) { uv[2 * i] = p.getY(i); uv[2 * i + 1] = p.getZ(i); } else if (ay >= az) { uv[2 * i] = p.getX(i); uv[2 * i + 1] = p.getZ(i); } else { uv[2 * i] = p.getX(i); uv[2 * i + 1] = p.getY(i); } }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
+
+/* ---------- designs loaded from CAD ---------- */
+const $ = id => document.getElementById(id), loader = new GLTFLoader(), designs = {};
+const UPRIGHT = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+const pivot = (parent, x, y, z = 0) => { const o = new THREE.Group(), i = new THREE.Group(); o.position.set(x, y, z); i.position.set(-x, -y, -z); o.add(i); parent.add(o); return { o, i }; };
+const mirrorOf = parent => { const g = new THREE.Group(); g.scale.z = -1; parent.add(g); return g; };
+async function loadDesign(id) {
+  if (designs[id]) return designs[id];
+  const man = await (await fetch('cadparts/' + id + '/manifest.json?' + Date.now())).json(), L = LOOKS[id], mats = makeMats(L);
+  const root = new THREE.Group(); root.visible = false; scene.add(root);
+  const d = { id, man, mats, root, items: [], look: L };
+  d.fixed = new THREE.Group(); d.lift = new THREE.Group(); root.add(d.fixed, d.lift);
+  d.fixedM = mirrorOf(d.fixed); d.liftM = mirrorOf(d.lift);
+  const ax = man.arm[0] / 1000, ay = man.arm[1] / 1000, hx = man.hx / 1000;
+  d.arm = { 1: pivot(d.fixed, ax, ay), [-1]: pivot(d.fixedM, ax, ay) }; d.hand = { 1: pivot(d.lift, hx, 0.685), [-1]: pivot(d.liftM, hx, 0.685) };
+  d.gate = pivot(d.fixed, G.postX, 0, G.zf); d.gateM = mirrorOf(d.gate.i);
+  const cp = [G.postX - 0.01485, 0.5, G.zf + 0.01485]; d.catch = { 1: pivot(d.gate.i, ...cp), [-1]: pivot(d.gateM, ...cp) };
+  d.wheel = { 1: new THREE.Group(), [-1]: new THREE.Group() }; d.wheel[1].position.set(0, 0.30, G.zW); d.wheel[-1].position.set(0, 0.30, G.zW); d.fixed.add(d.wheel[1]); d.fixedM.add(d.wheel[-1]);
+  d.links = { 1: {}, [-1]: {} }; const linkRoot = { 1: root, [-1]: mirrorOf(root) };
+  for (const k of ['bar6', 'bar7', 'link8', 'lever9', 'link10', 'leg11', 'cyl', 'rod']) for (const sg of [1, -1]) { const g = new THREE.Group(); linkRoot[sg].add(g); d.links[sg][k] = g; }
+  const where = (it, sg) => it.attach === 'lift' ? (sg > 0 ? d.lift : d.liftM) : it.attach === 'hand' ? d.hand[sg].i : it.attach === 'arm' ? d.arm[sg].i : it.attach === 'gate' ? d.gate.i
+    : it.attach === 'catch' ? d.catch[sg].i : it.attach === 'wheel' ? d.wheel[sg] : it.attach === 'link' ? d.links[sg][it.link] : (sg > 0 ? d.fixed : d.fixedM);
+  await Promise.all(man.items.map(async it => {
+    const g = await loader.loadAsync('cadparts/' + id + '/' + it.file + '?' + Date.now()); const holder = new THREE.Group(); holder.add(g.scene);
+    for (const n of g.scene.children) n.quaternion.multiply(UPRIGHT);   // the export lays each part on its side inside its own placement: undo that turn where it was applied
+    g.scene.traverse(o => { if (o.isMesh) { o.material = mats[it.mat] || mats.frame; o.castShadow = true; o.receiveShadow = true;
+      if (['soft', 'leather', 'mesh', 'webbing'].includes(it.mat)) boxUV(o.geometry); } });
+    const nodes = []; if (it.side !== 'L') { where(it, 1).add(holder); nodes.push(holder); }
+    if (it.side === 'both' || it.side === 'L') { const c = it.side === 'L' ? holder : holder.clone(); where(it, -1).add(c); nodes.push(c); }
+    d.items.push({ ...it, nodes });
+  }));
+  designs[id] = d; return d;
+}
+realSurface('wool_boucle', 6, fabricMats, 1.3); realSurface('leather_white', 14, leatherMats, 0.8);
+
+/* ---------- person ---------- */
+const UP = new THREE.Vector3(0, 1, 0), V = (p, z = 0) => new THREE.Vector3(p[0], p[1], z);
+const bodyMat = new THREE.MeshStandardMaterial({ color: 0x9db4d6, roughness: 0.8, transparent: true, opacity: 0.5, depthWrite: false });
+const person = new THREE.Group(), upper = new THREE.Group(); scene.add(person); person.add(upper); const HIP0 = [0.13, 0.59];
+function limb(parent, a, b, rad) { const m = new THREE.Mesh(new THREE.CapsuleGeometry(rad, 1, 6, 16), bodyMat); parent.add(m);
+  m.set = (p, q) => { const dd = q.clone().sub(p), len = dd.length(); m.position.copy(p).addScaledVector(dd, 0.5); m.quaternion.setFromUnitVectors(UP, dd.normalize()); m.geometry.dispose(); m.geometry = new THREE.CapsuleGeometry(rad, Math.max(0.01, len), 6, 16); };
+  if (a) m.set(a, b); return m; }
+limb(upper, V(HIP0), V([0.08, 1.02]), 0.13); limb(upper, V([0.08, 1.12]), V([0.08, 1.16]), 0.05);
+{ const h = new THREE.Mesh(new THREE.SphereGeometry(0.105, 24, 18), bodyMat); h.position.set(0.09, 1.30, 0); upper.add(h); }
+for (const sg of [1, -1]) { limb(upper, V([0.07, 1.07], sg * 0.20), V([0.04, 0.79], sg * 0.22), 0.042); limb(upper, V([0.04, 0.79], sg * 0.22), V([0.27, 0.73], sg * 0.20), 0.036); }
+const legs = [1, -1].map(sg => ({ sg, thigh: limb(person, null, null, 0.065), shank: limb(person, null, null, 0.048),
+  foot: (() => { const f = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.07, 0.09), bodyMat); f.position.set(0.615, 0.10, sg * 0.09); person.add(f); return f; })() }));
+
+/* ---------- state ---------- */
+const tierOf = () => (D && D.look.tier) || tier;
+let design = 'v3', D = null, tier = 'manual', mass = 70, fs = 1300, u = 0, shown = 0, goal = null, looping = false, cur = S0, report = {};
+const off = new THREE.Vector3(), addon = () => Object.fromEntries([...document.querySelectorAll('#addons input')].map(i => [i.dataset.a, i.checked]));
+let gateSide = 1, gateOpen = 0, gateNow = 0, armUp = 0; const armNow = { 1: 0, [-1]: 0 };
+function pose(uu) {
+  shown = uu; const t = uu * G.TH, s = solve(t); cur = s; off.set(s.B7[0] - B0[0], s.B7[1] - B0[1], 0); upper.position.copy(off);
+  if (D) { D.lift.position.copy(off);
+    const set = (k, o, ang) => { for (const sg of [1, -1]) { const g = D.links[sg][k]; g.position.set(o[0], o[1], 0); g.rotation.z = ang; } }, a2 = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]);
+    set('bar6', G.P6, a2(G.P6, s.B6)); set('bar7', G.P7, a2(G.P7, s.B7)); set('link8', s.E, a2(s.E, s.Gp)); set('lever9', G.Q, s.psi);
+    set('link10', G.F, a2(G.F, s.M)); set('leg11', s.T, s.leg); set('cyl', G.A, a2(G.A, s.Sp)); set('rod', s.Sp, a2(s.Sp, G.A)); }
+  const hip = [HIP0[0] + off.x, HIP0[1] + off.y], ks = cc(hip, G.thigh, G.ankle, G.shank), knee = ks[0][0] > ks[1][0] ? ks[0] : ks[1];
+  for (const l of legs) { const z = l.sg * 0.09; l.thigh.set(V(hip, z), V(knee, z)); l.shank.set(V(knee, z), V(G.ankle, z)); }
+  $('sAngle').textContent = (t * 180 / Math.PI).toFixed(0); $('sSaddle').textContent = ((0.50 + off.y) * 100).toFixed(0); $('sLen').textContent = (s.L * 1000).toFixed(0);
+  $('sFoot').textContent = Math.max(0, s.foot[1] * 1000).toFixed(0); $('sForce').textContent = (forcePerKg(t) * mass).toFixed(0);
+  $('posTxt').textContent = uu < 0.02 ? 'Sitting' : uu > 0.98 ? 'Standing' : 'Moving';
+}
+const TN = { manual: 'Manual: a gas spring lifts the user. The chair is pushed by hand or by a helper.', power: 'Power lift: a motor lifts the user. The chair is still pushed by hand or by a helper.', drive: 'Lift + drive: motors lift the user and drive the wheels from a joystick. A helper can still push it.' };
+function apply() {
+  for (const k in designs) designs[k].root.visible = k === design;
+  const ad = addon(); person.visible = $('cPerson').checked;
+  if (D) { for (const it of D.items) { let on = !it.tier || it.tier.includes(tierOf());
+      if (it.addon) on = on && (ad[it.addon] || (it.addon === 'tip' && tierOf() === 'drive')) && (it.addon !== 'belt' || person.visible);
+      if (it.attach === 'gate' || it.attach === 'catch') on = on && ad.knee;
+      for (const n of it.nodes) n.visible = on; }
+    $('designNote').textContent = D.look.note + (D.look.tier ? '' : ' ' + TN[tier]); $('tierGroup').style.display = D.look.tier ? 'none' : '';
+    const r = report[design]; $('clash').innerHTML = !r ? 'No report yet.' : r.clashes.length ? `<b>${r.clashes.length} overlaps</b> between separate parts:<br>` + r.clashes.slice(0, 8).join('<br>') : 'No part overlaps any other, at sitting, mid-lift and standing, in all three tiers and with every add-on fitted.'; }
+  verdict();
+}
+function verdict() {
+  $('sStroke').textContent = ((S1.L - S0.L) * 1000).toFixed(0); let lo = 1e9, hi = 0;
+  for (let i = 0; i <= 40; i++) { const k = forcePerKg(G.TH * i / 40); lo = Math.min(lo, k); hi = Math.max(hi, k); }
+  const peak = hi * mass, vd = $('verdict'), manual = tierOf() === 'manual';
+  if (manual) { const minCap = fs / hi, maxCap = fs / lo, arms = Math.max(0, mass - minCap);
+    vd.innerHTML = `This spring carries <b class="num">${minCap.toFixed(0)}–${maxCap.toFixed(0)} kg</b> on the saddle through the travel. ` + (arms < 1 ? 'The spring alone lifts this user.' : `To stand, the user must take about <b class="num">${arms.toFixed(0)} kg</b> off the saddle by pushing on the armrests.`) + (mass > maxCap ? ' To sit, body weight alone presses the spring back down.' : ' To sit, body weight is not enough to press this spring down.'); }
+  else vd.innerHTML = `The two actuators must push up to <b class="num">${peak.toFixed(0)} N</b> together. At a typical 10 mm/s, standing up takes about <b class="num">${((S1.L - S0.L) * 100).toFixed(0)} s</b>. The animation here runs faster.`;
+  $('springRow').style.display = manual ? '' : 'none'; $('kLen').textContent = manual ? 'Spring length' : 'Actuator length'; pose(shown);
+}
+async function pick(id) { design = id; for (const x of $('design').children) x.classList.toggle('on', x.dataset.v === id); $('designNote').textContent = 'Loading the CAD parts…'; D = null;
+  try { const d = await loadDesign(id); if (design === id) { D = d; apply(); } } catch (e) { $('designNote').textContent = 'This design has not been built yet.'; for (const k in designs) designs[k].root.visible = false; } }
+
+/* ---------- labels ---------- */
+const tagBox = $('labels'), tags = [], tmp = new THREE.Vector3();
+function name(text, fn) { const el = document.createElement('div'); el.className = 'tag name'; tagBox.appendChild(el); tags.push({ el, fn, text }); }
+const wOff = a => new THREE.Vector3(...a).add(off), mid = (a, b, z) => new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z), ad = k => addon()[k];
+name('Backrest', () => wOff([-0.02, 0.84, 0])); name('Saddle', () => wOff([0.2, 0.52, 0])); name('Seat cushion', () => new THREE.Vector3(0.40, 0.51, 0.14));
+name('Armrest', () => new THREE.Vector3(0.16, 0.72, 0.258)); name('Push handle', () => new THREE.Vector3(-0.25, 0.94, G.zf));
+name('Parking brake', () => new THREE.Vector3(0.39, 0.585, 0.30)); name('Footrest', () => new THREE.Vector3(0.62, 0.075, 0));
+name(() => tierOf() === 'manual' ? 'Gas spring' : 'Actuator', () => mid(G.A, cur.Sp, 0.186)); name('Support leg', () => mid(cur.T, cur.foot, 0.281));
+name(() => tierOf() === 'manual' ? 'Release lever' : 'Hand control', () => wOff(tierOf() === 'manual' ? [0.26, 0.64, 0.23] : [0.39, 0.73, 0.198]));
+name('Knee pad', () => ad('knee') ? new THREE.Vector3(0.64, 0.46, 0) : null); name('Chest belt', () => ad('belt') && $('cPerson').checked ? wOff([0.245, 0.92, 0.08]) : null);
+name('Battery', () => tierOf() !== 'manual' ? new THREE.Vector3(0.13, 0.29, 0) : null); name('Drive motor', () => tierOf() === 'drive' ? new THREE.Vector3(0, 0.30, 0.27) : null);
+name('Headrest', () => ad('head') ? wOff([-0.03, 1.36, 0]) : null);
+
+/* ---------- controls ---------- */
+const slider = $('pos'); function btn() { $('play').textContent = shown > 0.5 ? 'Sit down' : 'Stand up'; }
+function segOn(id, val) { for (const b of $(id).children) b.classList.toggle('on', b.dataset.v === String(val)); }
+function setGate(val) { if (val && shown > 0.02) val = 0; if (val) { if (gateSide !== val) gateNow = 0; gateSide = val; } gateOpen = val ? 1 : 0; segOn('gate', val); }
+function setArms(val) { if (val && shown > 0.02) val = 0; armUp = val; segOn('arms', val); }
+function go(g) { if (g) { setGate(0); setArms(0); } u = shown; goal = g; }
+slider.addEventListener('input', () => { if (slider.value > 20) { setGate(0); setArms(0); } goal = null; looping = false; $('loop').classList.remove('primary'); u = slider.value / 1000; pose(u); btn(); });
+$('play').addEventListener('click', () => { looping = false; $('loop').classList.remove('primary'); go(shown > 0.5 ? 0 : 1); });
+$('loop').addEventListener('click', () => { looping = !looping; $('loop').classList.toggle('primary', looping); if (looping) go(shown > 0.5 ? 0 : 1); else goal = null; });
+$('mass').addEventListener('input', e => { mass = +e.target.value; $('massTxt').textContent = mass; verdict(); });
+$('fs').addEventListener('input', e => { fs = +e.target.value; $('fsTxt').textContent = fs; verdict(); });
+const seg = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of $(id).children) x.classList.toggle('on', x === b); fn(b.dataset.v); });
+seg('tier', v => { tier = v; apply(); }); seg('design', v => pick(v));
+$('gate').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setGate(+b.dataset.v); });
+$('arms').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setArms(+b.dataset.v); });
+$('paint').addEventListener('click', e => { const b = e.target.closest('button'); if (b && D) D.mats.frame.color.set(parseInt(b.dataset.c, 16)); });
+for (const el of document.querySelectorAll('#addons input, #cPerson, #cNames')) el.addEventListener('change', apply);
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h; const narrow = w <= 760; camera.setViewOffset(w, h, narrow ? 0 : -170, narrow ? h * 0.2 : 0, w, h); camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const keys = new Set();
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox') return; keys.add(e.key.toLowerCase()); });
+addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
+function fly(dt) {
+  const f = (keys.has('w') ? 1 : 0) - (keys.has('s') ? 1 : 0), r = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0), up = (keys.has('e') ? 1 : 0) - (keys.has('q') ? 1 : 0);
+  if (!f && !r && !up) return;
+  const fwd = new THREE.Vector3().subVectors(controls.target, camera.position); fwd.y = 0; fwd.normalize();
+  const right = new THREE.Vector3(-fwd.z, 0, fwd.x), sp = (keys.has('shift') ? 2.6 : 1.1) * dt;
+  const mv = new THREE.Vector3().addScaledVector(fwd, f * sp).addScaledVector(right, r * sp); mv.y = up * sp;
+  camera.position.add(mv); controls.target.add(mv); if (camera.position.y < 0.08) { const d2 = 0.08 - camera.position.y; camera.position.y += d2; controls.target.y += d2; }
+}
+let last = performance.now(), hold = 0;
+function tick(now) {
+  const dt = Math.min(0.25, (now - last) / 1000); last = now;
+  if (goal !== null) { if (hold > 0) hold -= dt; else { const step = dt / 3.2; u = goal > u ? Math.min(goal, u + step) : Math.max(goal, u - step); const e = u * u * (3 - 2 * u); pose(e); slider.value = Math.round(e * 1000);
+      if (u === goal) { if (looping) { goal = goal ? 0 : 1; hold = 0.9; } else goal = null; btn(); } } }
+  gateNow += (gateOpen - gateNow) * Math.min(1, dt * 5);
+  for (const sg of [1, -1]) armNow[sg] += ((armUp === sg ? 1 : 0) - armNow[sg]) * Math.min(1, dt * 5);
+  if (D) { D.gate.o.position.set(G.postX, 0, gateSide * G.zf); D.gate.i.position.set(-G.postX, 0, -gateSide * G.zf); D.gate.o.rotation.y = -gateSide * gateNow * 1.95;
+    for (const e of [1, -1]) { D.catch[e].o.rotation.y = e === -gateSide ? 1.25 * Math.min(1, gateNow * 4) : 0; D.arm[e].o.rotation.z = armNow[e] * 1.5; D.hand[e].o.rotation.z = armNow[e] * 1.5; } }
+  fly(dt); controls.update(); renderer.render(scene, camera);
+  const showName = $('cNames').checked;
+  for (const t of tags) { const p = showName && D ? t.fn() : null; if (!p) { t.el.style.display = 'none'; continue; } const tx = typeof t.text === 'function' ? t.text() : t.text; if (t.el.textContent !== tx) t.el.textContent = tx;
+    tmp.copy(p).project(camera); t.el.style.display = tmp.z < 1 ? '' : 'none'; t.el.style.left = ((tmp.x * 0.5 + 0.5) * innerWidth) + 'px'; t.el.style.top = ((-tmp.y * 0.5 + 0.5) * innerHeight) + 'px'; }
+  requestAnimationFrame(tick);
+}
+fetch('cadparts/report.json?' + Date.now()).then(r => r.json()).then(j => { report = j; apply(); }).catch(() => {});
+btn(); requestAnimationFrame(tick); pick('v3');
+window.__mobi = { THREE, designs, camera, controls, scene, pick, setView, show: p => { goal = null; u = p; pose(p); slider.value = p * 1000; btn(); }, get D() { return D; } };
+</script>
+</body>
+</html>

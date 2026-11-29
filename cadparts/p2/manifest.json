@@ -1,0 +1,480 @@
+{
+ "id": "p2",
+ "name": "Prototype-Electric",
+ "fz": 245.0,
+ "hx": -12.0,
+ "arm": [
+  -40.0,
+  665.0
+ ],
+ "caster": [
+  450.0,
+  245.0
+ ],
+ "items": [
+  {
+   "name": "frame",
+   "mat": "frame",
+   "attach": "fixed",
+   "side": "one",
+   "tier": null,
+   "addon": null,
+   "file": "frame.glb"
+  },
+  {
+   "name": "cushion",
+   "mat": "soft",
+   "attach": "fixed",
+   "side": "one",
+   "tier": null,
+   "addon": null,
+   "file": "cushion.glb"
+  },
+  {
+   "name": "grip0",
+   "mat": "grip",
+   "attach": "fixed",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "file": "grip0.glb"
+  },
+  {
+   "name": "wheel",
+   "mat": "wheel",
+   "attach": "wheel",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "file": "wheel.glb"
+  },
+  {
+   "name": "tyre",
+   "mat": "rubber",
+   "attach": "wheel",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "file": "tyre.glb"
+  },
+  {
+   "name": "caster_fork",
+   "mat": "frame",
+   "attach": "fixed",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "file": "caster_fork.glb"
+  },
+  {
+   "name": "caster_wheel",
+   "mat": "rubber",
+   "attach": "fixed",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "file": "caster_wheel.glb"
+  },
+  {
+   "name": "brake",
+   "mat": "frame",
+   "attach": "fixed",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "file": "brake.glb"
+  },
+  {
+   "name": "brake_shoe",
+   "mat": "rubber",
+   "attach": "fixed",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "file": "brake_shoe.glb"
+  },
+  {
+   "name": "lift",
+   "mat": "frame",
+   "attach": "lift",
+   "side": "one",
+   "tier": null,
+   "addon": null,
+   "file": "lift.glb"
+  },
+  {
+   "name": "saddle",
+   "mat": "leather",
+   "attach": "lift",
+   "side": "one",
+   "tier": null,
+   "addon": null,
+   "file": "saddle.glb"
+  },
+  {
+   "name": "back",
+   "mat": "soft",
+   "attach": "lift",
+   "side": "one",
+   "tier": null,
+   "addon": null,
+   "file": "back.glb"
+  },
+  {
+   "name": "handle",
+   "mat": "frame",
+   "attach": "hand",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "file": "handle.glb"
+  },
+  {
+   "name": "handle_pad",
+   "mat": "soft",
+   "attach": "hand",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "file": "handle_pad.glb"
+  },
+  {
+   "name": "arm",
+   "mat": "frame",
+   "attach": "arm",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "pivot": [
+    -40.0,
+    665.0
+   ],
+   "file": "arm.glb"
+  },
+  {
+   "name": "arm_pad",
+   "mat": "soft",
+   "attach": "arm",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "file": "arm_pad.glb"
+  },
+  {
+   "name": "harness",
+   "mat": "webbing",
+   "attach": "lift",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "file": "harness.glb"
+  },
+  {
+   "name": "bar6",
+   "mat": "frame",
+   "attach": "link",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "link": "bar6",
+   "file": "bar6.glb"
+  },
+  {
+   "name": "bar7",
+   "mat": "frame",
+   "attach": "link",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "link": "bar7",
+   "file": "bar7.glb"
+  },
+  {
+   "name": "link8",
+   "mat": "frame",
+   "attach": "link",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "link": "link8",
+   "file": "link8.glb"
+  },
+  {
+   "name": "lever9",
+   "mat": "frame",
+   "attach": "link",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "link": "lever9",
+   "file": "lever9.glb"
+  },
+  {
+   "name": "link10",
+   "mat": "frame",
+   "attach": "link",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "link": "link10",
+   "file": "link10.glb"
+  },
+  {
+   "name": "leg11",
+   "mat": "frame",
+   "attach": "link",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "link": "leg11",
+   "file": "leg11.glb"
+  },
+  {
+   "name": "leg_tip",
+   "mat": "rubber",
+   "attach": "link",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "link": "leg11",
+   "file": "leg_tip.glb"
+  },
+  {
+   "name": "rod",
+   "mat": "chrome",
+   "attach": "link",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "link": "rod",
+   "file": "rod.glb"
+  },
+  {
+   "name": "cyl",
+   "mat": "spring",
+   "attach": "link",
+   "side": "both",
+   "tier": [
+    "manual"
+   ],
+   "addon": null,
+   "link": "cyl",
+   "file": "cyl.glb"
+  },
+  {
+   "name": "cylE",
+   "mat": "actuator",
+   "attach": "link",
+   "side": "both",
+   "tier": [
+    "power",
+    "drive"
+   ],
+   "addon": null,
+   "link": "cyl",
+   "file": "cylE.glb"
+  },
+  {
+   "name": "paddle",
+   "mat": "accent",
+   "attach": "hand",
+   "side": "one",
+   "tier": [
+    "manual"
+   ],
+   "addon": null,
+   "file": "paddle.glb"
+  },
+  {
+   "name": "pod",
+   "mat": "dark",
+   "attach": "hand",
+   "side": "one",
+   "tier": [
+    "power",
+    "drive"
+   ],
+   "addon": null,
+   "file": "pod.glb"
+  },
+  {
+   "name": "pod_buttons",
+   "mat": "light",
+   "attach": "hand",
+   "side": "one",
+   "tier": [
+    "power",
+    "drive"
+   ],
+   "addon": null,
+   "file": "pod_buttons.glb"
+  },
+  {
+   "name": "joystick",
+   "mat": "dark",
+   "attach": "hand",
+   "side": "one",
+   "tier": [
+    "drive"
+   ],
+   "addon": null,
+   "file": "joystick.glb"
+  },
+  {
+   "name": "battery",
+   "mat": "dark",
+   "attach": "fixed",
+   "side": "one",
+   "tier": [
+    "power",
+    "drive"
+   ],
+   "addon": null,
+   "file": "battery.glb"
+  },
+  {
+   "name": "battery_tray",
+   "mat": "frame",
+   "attach": "fixed",
+   "side": "one",
+   "tier": [
+    "power",
+    "drive"
+   ],
+   "addon": null,
+   "file": "battery_tray.glb"
+  },
+  {
+   "name": "battery2",
+   "mat": "dark",
+   "attach": "fixed",
+   "side": "one",
+   "tier": [
+    "drive"
+   ],
+   "addon": null,
+   "file": "battery2.glb"
+  },
+  {
+   "name": "hub_motor",
+   "mat": "dark",
+   "attach": "wheel",
+   "side": "both",
+   "tier": [
+    "drive"
+   ],
+   "addon": null,
+   "file": "hub_motor.glb"
+  },
+  {
+   "name": "belt",
+   "mat": "webbing",
+   "attach": "lift",
+   "side": "one",
+   "tier": null,
+   "addon": "belt",
+   "file": "belt.glb"
+  },
+  {
+   "name": "buckle",
+   "mat": "chrome",
+   "attach": "lift",
+   "side": "one",
+   "tier": null,
+   "addon": "belt",
+   "file": "buckle.glb"
+  },
+  {
+   "name": "headrest",
+   "mat": "frame",
+   "attach": "lift",
+   "side": "one",
+   "tier": null,
+   "addon": "head",
+   "file": "headrest.glb"
+  },
+  {
+   "name": "headrest_pad",
+   "mat": "soft",
+   "attach": "lift",
+   "side": "one",
+   "tier": null,
+   "addon": "head",
+   "file": "headrest_pad.glb"
+  },
+  {
+   "name": "calf_strap",
+   "mat": "webbing",
+   "attach": "fixed",
+   "side": "one",
+   "tier": null,
+   "addon": "calf",
+   "file": "calf_strap.glb"
+  },
+  {
+   "name": "antitip",
+   "mat": "frame",
+   "attach": "fixed",
+   "side": "both",
+   "tier": null,
+   "addon": "tip",
+   "file": "antitip.glb"
+  },
+  {
+   "name": "antitip_wheel",
+   "mat": "rubber",
+   "attach": "fixed",
+   "side": "both",
+   "tier": null,
+   "addon": "tip",
+   "file": "antitip_wheel.glb"
+  },
+  {
+   "name": "cup_ring",
+   "mat": "frame",
+   "attach": "arm",
+   "side": "L",
+   "tier": null,
+   "addon": "cup",
+   "file": "cup_ring.glb"
+  },
+  {
+   "name": "cup",
+   "mat": "dark",
+   "attach": "arm",
+   "side": "L",
+   "tier": null,
+   "addon": "cup",
+   "file": "cup.glb"
+  },
+  {
+   "name": "phone_arm",
+   "mat": "frame",
+   "attach": "arm",
+   "side": "one",
+   "tier": null,
+   "addon": "phone",
+   "file": "phone_arm.glb"
+  },
+  {
+   "name": "phone",
+   "mat": "dark",
+   "attach": "arm",
+   "side": "one",
+   "tier": null,
+   "addon": "phone",
+   "file": "phone.glb"
+  },
+  {
+   "name": "bag",
+   "mat": "soft",
+   "attach": "fixed",
+   "side": "one",
+   "tier": [
+    "manual"
+   ],
+   "addon": "bag",
+   "file": "bag.glb"
+  }
+ ]
+}
