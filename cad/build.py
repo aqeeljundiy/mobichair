@@ -32,7 +32,8 @@ def assemble(d, log):
     frame = frame - zcyl(Q[0], Q[1], fz - 30, fz + 30, 6.0) - zcyl(Q[0], Q[1], -fz - 30, -fz + 30, 6.0)          # lever shaft holes
     log.append('%s frame volume %.0f cm3' % (d['id'], frame.volume / 1000))
     items.append(item('frame', frame, 'frame', src=fr))
-    items.append(item('cushion', P.cushion(), 'soft'))
+    items.append(item('cushion', P.cushion(), 'soft', attach='seat'))
+    items.append(item('seat_pan', P.seat_tilt(), 'frame', attach='seat'))
     for i, g in enumerate(d['grips']): items.append(item('grip%d' % i, g, 'grip', side='both'))
     wb, ty = P.wheel(d['wheel'])
     items.append(item('wheel', wb, 'wheel', attach='wheel', side='both')); items.append(item('tyre', ty, 'rubber', attach='wheel', side='both'))
@@ -88,6 +89,7 @@ def placed(it, s, off):
     sh = it['shape']; at = it['attach']
     if it['side'] == 'L': sh = mirror_z(sh)           # fitted on the rider's left only
     if at in ('lift', 'hand'): return Pos(off[0], off[1], 0) * sh
+    if at == 'seat': return Pos(P6[0], P6[1], 0) * (Rot(0, 0, -math.degrees(s['theta'])) * (Pos(-P6[0], -P6[1], 0) * sh))   # tilts with the upper lift bar
     if at == 'wheel': return Pos(0, 300, Z_WHEEL) * sh
     if at == 'link':
         k = it['link']; deg = math.degrees
@@ -104,7 +106,7 @@ def placed(it, s, off):
 
 
 def moves(it):
-    return it['attach'] in ('lift', 'hand', 'link')
+    return it['attach'] in ('lift', 'hand', 'link', 'seat')
 
 
 def clash_check(items, log, tiers=('manual', 'power', 'drive')):
@@ -126,7 +128,7 @@ def clash_check(items, log, tiers=('manual', 'power', 'drive')):
                 for j in range(i + 1, len(pl)):
                     a, b = pl[i][0], pl[j][0]
                     static = not moves(a) and not moves(b)
-                    same_body = moves(a) and moves(b) and a['attach'] in ('lift', 'hand') and b['attach'] in ('lift', 'hand')
+                    same_body = moves(a) and moves(b) and ((a['attach'] in ('lift', 'hand') and b['attach'] in ('lift', 'hand')) or (a['attach'] == 'seat' and b['attach'] == 'seat'))
                     key = (a['name'], b['name'], 0 if (static or same_body) else u)
                     if key in seen: continue
                     seen.add(key)

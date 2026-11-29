@@ -194,7 +194,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* ---------- mechanism (metres), identical numbers to cad/common.py ---------- */
 const G = { TH: 58 * Math.PI / 180, R: 0.40, P7: [0.42, 0.44], P6: [0.44, 0.49], A: [0.34, 0.18], s: 0.24, e: 0.0636, Q: [0.4734, 0.4072],
-  g: 0.0731, l8: 0.1195, beta: 3.382, r: 0.0633, F: [0.4466, 0.2860], a: 0.2063, l10: 0.1465, Lg: 0.4718, zW: 0.305, postX: 0.515, zf: 0.235,
+  g: 0.0731, l8: 0.1195, beta: 3.382, r: 0.0633, F: [0.4466, 0.2860], a: 0.2063, l10: 0.1465, Lg: 0.4718, zW: 0.305, postX: 0.515, zf: 0.245,
   ankle: [0.56, 0.13], thigh: 0.43, shank: 0.42 };
 function cc(c1, r1, c2, r2) { const dx = c2[0] - c1[0], dy = c2[1] - c1[1], d = Math.hypot(dx, dy), x = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r1 * r1 - x * x)), ex = dx / d, ey = dy / d;
   return [[c1[0] + x * ex - h * ey, c1[1] + x * ey + h * ex], [c1[0] + x * ex + h * ey, c1[1] + x * ey - h * ex]]; }
@@ -271,12 +271,13 @@ async function loadDesign(id) {
   d.fixedM = mirrorOf(d.fixed); d.liftM = mirrorOf(d.lift);
   const ax = man.arm[0] / 1000, ay = man.arm[1] / 1000, hx = man.hx / 1000;
   d.arm = { 1: pivot(d.fixed, ax, ay), [-1]: pivot(d.fixedM, ax, ay) }; d.hand = { 1: pivot(d.lift, hx, 0.685), [-1]: pivot(d.liftM, hx, 0.685) };
+  d.seat = pivot(root, G.P6[0], G.P6[1]);                                  // the seat tilts about the front pivot of the upper lift bar
   d.gate = pivot(d.fixed, G.postX, 0, G.zf); d.gateM = mirrorOf(d.gate.i);
   const cp = [G.postX - 0.01485, 0.5, G.zf + 0.01485]; d.catch = { 1: pivot(d.gate.i, ...cp), [-1]: pivot(d.gateM, ...cp) };
   d.wheel = { 1: new THREE.Group(), [-1]: new THREE.Group() }; d.wheel[1].position.set(0, 0.30, G.zW); d.wheel[-1].position.set(0, 0.30, G.zW); d.fixed.add(d.wheel[1]); d.fixedM.add(d.wheel[-1]);
   d.links = { 1: {}, [-1]: {} }; const linkRoot = { 1: root, [-1]: mirrorOf(root) };
   for (const k of ['bar6', 'bar7', 'link8', 'lever9', 'link10', 'leg11', 'cyl', 'rod']) for (const sg of [1, -1]) { const g = new THREE.Group(); linkRoot[sg].add(g); d.links[sg][k] = g; }
-  const where = (it, sg) => it.attach === 'lift' ? (sg > 0 ? d.lift : d.liftM) : it.attach === 'hand' ? d.hand[sg].i : it.attach === 'arm' ? d.arm[sg].i : it.attach === 'gate' ? d.gate.i
+  const where = (it, sg) => it.attach === 'seat' ? d.seat.i : it.attach === 'lift' ? (sg > 0 ? d.lift : d.liftM) : it.attach === 'hand' ? d.hand[sg].i : it.attach === 'arm' ? d.arm[sg].i : it.attach === 'gate' ? d.gate.i
     : it.attach === 'catch' ? d.catch[sg].i : it.attach === 'wheel' ? d.wheel[sg] : it.attach === 'link' ? d.links[sg][it.link] : (sg > 0 ? d.fixed : d.fixedM);
   await Promise.all(man.items.map(async it => {
     const g = await loader.loadAsync('cadparts/' + id + '/' + it.file + '?' + Date.now()); const holder = new THREE.Group(); holder.add(g.scene);
@@ -311,7 +312,7 @@ const off = new THREE.Vector3(), addon = () => Object.fromEntries([...document.q
 let gateSide = 1, gateOpen = 0, gateNow = 0, armUp = 0; const armNow = { 1: 0, [-1]: 0 };
 function pose(uu) {
   shown = uu; const t = uu * G.TH, s = solve(t); cur = s; off.set(s.B7[0] - B0[0], s.B7[1] - B0[1], 0); upper.position.copy(off);
-  if (D) { D.lift.position.copy(off);
+  if (D) { D.lift.position.copy(off); D.seat.o.rotation.z = -t;
     const set = (k, o, ang) => { for (const sg of [1, -1]) { const g = D.links[sg][k]; g.position.set(o[0], o[1], 0); g.rotation.z = ang; } }, a2 = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]);
     set('bar6', G.P6, a2(G.P6, s.B6)); set('bar7', G.P7, a2(G.P7, s.B7)); set('link8', s.E, a2(s.E, s.Gp)); set('lever9', G.Q, s.psi);
     set('link10', G.F, a2(G.F, s.M)); set('leg11', s.T, s.leg); set('cyl', G.A, a2(G.A, s.Sp)); set('rod', s.Sp, a2(s.Sp, G.A)); }
@@ -349,10 +350,10 @@ async function pick(id) { design = id; for (const x of $('design').children) x.c
 const tagBox = $('labels'), tags = [], tmp = new THREE.Vector3();
 function name(text, fn) { const el = document.createElement('div'); el.className = 'tag name'; tagBox.appendChild(el); tags.push({ el, fn, text }); }
 const wOff = a => new THREE.Vector3(...a).add(off), mid = (a, b, z) => new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z), ad = k => addon()[k];
-name('Backrest', () => wOff([-0.02, 0.84, 0])); name('Saddle', () => wOff([0.2, 0.52, 0])); name('Seat cushion', () => new THREE.Vector3(0.40, 0.51, 0.14));
-name('Armrest', () => new THREE.Vector3(0.16, 0.72, 0.258)); name('Push handle', () => new THREE.Vector3(-0.25, 0.94, G.zf));
+name('Backrest', () => wOff([-0.02, 0.84, 0])); name('Saddle', () => wOff([0.2, 0.52, 0])); name('Seat cushion', () => { const a = -shown * G.TH, x = -0.06, y = 0.02; return new THREE.Vector3(G.P6[0] + x * Math.cos(a) - y * Math.sin(a), G.P6[1] + x * Math.sin(a) + y * Math.cos(a), 0.14); });
+name('Armrest', () => new THREE.Vector3(0.16, 0.72, 0.272)); name('Push handle', () => new THREE.Vector3(-0.25, 0.94, G.zf));
 name('Parking brake', () => new THREE.Vector3(0.39, 0.585, 0.30)); name('Footrest', () => new THREE.Vector3(0.62, 0.075, 0));
-name(() => tierOf() === 'manual' ? 'Gas spring' : 'Actuator', () => mid(G.A, cur.Sp, 0.186)); name('Support leg', () => mid(cur.T, cur.foot, 0.281));
+name(() => tierOf() === 'manual' ? 'Gas spring' : 'Actuator', () => mid(G.A, cur.Sp, 0.222)); name('Support leg', () => mid(cur.T, cur.foot, 0.277));
 name(() => tierOf() === 'manual' ? 'Release lever' : 'Hand control', () => wOff(tierOf() === 'manual' ? [0.26, 0.64, 0.23] : [0.39, 0.73, 0.198]));
 name('Knee pad', () => ad('knee') ? new THREE.Vector3(0.64, 0.46, 0) : null); name('Chest belt', () => ad('belt') && $('cPerson').checked ? wOff([0.245, 0.92, 0.08]) : null);
 name('Battery', () => tierOf() !== 'manual' ? new THREE.Vector3(0.13, 0.29, 0) : null); name('Drive motor', () => tierOf() === 'drive' ? new THREE.Vector3(0, 0.30, 0.27) : null);

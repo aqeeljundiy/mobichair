@@ -76,15 +76,26 @@ def saddle():
 
 
 def cushion():
-    sk = Pos(260, 0) * RectangleRounded(400, 376, 50) - offset(saddle_face(), 6)
+    sk = Pos(260, 0) * RectangleRounded(400, 372, 50) - offset(saddle_face(), 6)
     s = extrude(sk, 52)
     return flat_to_seat(soften(s, 11), 502)
 
 
 def seat_pan():
-    pan = Pos(225, 443.5, 0) * Box(470, 12, 372) - Pos(142, 443.5, 0) * Box(320, 20, 190)          # opening under the saddle
-    bridge = Pos(468, 443.5, 0) * Box(35, 12, 2 * Z_FRAME)
-    return [soften(pan, 3), soften(bridge, 3)]
+    """Fixed cross member under the front of the seat. The seat rests on it when sitting."""
+    return [soften(Pos(468, 431, 0) * Box(35, 12, 2 * Z_FRAME), 3)]
+
+
+def seat_tilt():
+    """The tilting seat: a pan carried between the two upper lift bars, so the cushion on it rises with them and
+    lies along the back of the thighs when standing. Why: with a fixed seat the thighs are unsupported once the
+    user is up and all the weight goes onto the saddle."""
+    pan = Pos(225, 443.5, 0) * Box(430, 12, 378) - Pos(142, 443.5, 0) * Box(320, 20, 190)        # opening for the saddle and its carrier
+    parts = [soften(pan, 3)]
+    for x in (150, 330):
+        for sgn in (1, -1):
+            parts.append(Pos(x, 475, sgn * 193.3) * soften(Box(40, 60, 12.6), 3))               # lugs up to the lift bars
+    return fuse(parts, blend=2.5)
 
 
 # ---------------- lift assembly ----------------
@@ -95,7 +106,7 @@ def lift(back, hx):
         cp = plate([(-12, 398), (88, 488), (15, 715), (-55, 705)], 8, Z_CARRIER, corner=30)   # reaches the straight part of the backrest tube
         cp = cp + pin(B7_0[0], B7_0[1], Z_CARRIER, Z_BAR + 6) + pin(B6_0[0], B6_0[1], Z_CARRIER, Z_BAR + 6) + pin(hx, 685, Z_CARRIER, Z_HAND + 12)
         parts.append(cp if sgn > 0 else mirror_z(cp))
-        arm = tube([(0, 532, 100), (12, 462, 100), (64, 452, 62), (120, 452, 25)], 11, bend=28)
+        arm = tube([(0, 532, 70), (12, 462, 70), (64, 452, 52), (120, 452, 25)], 11, bend=28)   # inside the seat opening, so the tilting seat clears them
         parts.append(arm if sgn > 0 else mirror_z(arm))
     parts.append(Pos(140, 464, 0) * soften(Box(80, 10, 62), 3))                                  # saddle mount
     if back == 'hoop':

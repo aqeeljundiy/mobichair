@@ -186,7 +186,7 @@
         <div><span class="sw" style="background:var(--spring)"></span>4 linear actuator</div>
         <div><span class="sw" style="background:var(--lift)"></span>5 backrest, 6 and 7 lift bars, 13 saddle</div>
         <div><span class="sw" style="background:var(--leg)"></span>8, 9, 10 links and 11 front support leg</div>
-        <div><span class="sw" style="background:#8a8f98"></span>12 fixed seat</div>
+        <div><span class="sw" style="background:#8a8f98"></span>12 seat, tilting with the lift bars</div>
       </div>
       <p class="note">Part numbers follow the patent. Dimensions are a first estimate for an adult about 170 cm tall. Forces assume the user's full weight rests on the saddle and ignore friction. Chair weights are rough estimates from part sizes, not calculated in detail. Strength and safety are not checked here.</p>
     </div>
@@ -613,7 +613,7 @@ function brake(f, sgn, fm) {
   const k = shadow(new THREE.Mesh(new THREE.SphereGeometry(0.014, 18, 12), mat.grip)); k.position.set(0.39, 0.562, z); k.scale.set(1.1, 1.5, 1); k.rotation.z = -0.62; f.add(k);
 }
 function cleanSeat(v, fm, soft, r = 0.026) {
-  box(v.fixed, 0.44, 0.012, 0.33, 0.21, 0.444, 0, mat.dark, 0.005);                                 // seat pan, clear of the lift bars
+  box(v.seat, 0.44, 0.012, 0.33, 0.21, 0.444, 0, mat.dark, 0.005);                                 // seat pan, clear of the lift bars
   box(v.fixed, 0.035, 0.012, 0.47, 0.468, 0.444, 0, mat.dark, 0.005);                               // front bridge to the side frames
   seatU(v.seat, soft, Math.min(0.016, r * 0.62));
 }
@@ -852,7 +852,7 @@ tag(8, () => mid(cur.E, cur.Gp, G.zIn));
 tag(9, () => mid(G.Q, cur.T, G.zOut));
 tag(10, () => mid(G.F, cur.M, G.zOut));
 tag(11, () => mid(cur.T, cur.foot, G.zOut).add(new THREE.Vector3(0.03, -0.08, 0)));
-tag(12, () => new THREE.Vector3(0.40, 0.51, 0.12));
+tag(12, () => { const a = -shown * G.TH, x = -0.04, y = 0.02; return new THREE.Vector3(G.P6[0] + x * Math.cos(a) - y * Math.sin(a), G.P6[1] + x * Math.sin(a) + y * Math.cos(a), 0.12); });
 tag(13, () => new THREE.Vector3(0.20, 0.52, 0).add(off));
 
 /* ---------- plain labels ---------- */
@@ -862,7 +862,7 @@ name('Backrest', () => withOff([-0.02, 0.84, 0]));
 name('Chest belt', () => versions[design].belt && $('cPerson').checked && (!versions[design].gBelt || $('cBelt').checked) ? withOff(versions[design].belt) : null);
 name('Headrest', () => versions[design].gHead && $('cHead').checked ? withOff([-0.03, 1.36, 0]) : null);
 name('Saddle', () => withOff([0.2, 0.52, 0]));
-name('Seat cushion', () => new THREE.Vector3(0.40, 0.51, 0.14));
+name('Seat cushion', () => { const a = -shown * G.TH, x = -0.06, y = 0.02; return new THREE.Vector3(G.P6[0] + x * Math.cos(a) - y * Math.sin(a), G.P6[1] + x * Math.sin(a) + y * Math.cos(a), 0.14); });
 const on = (g, id) => versions[design][g] && $(id).checked;
 name('Joystick', () => versions[design].gJoy && tierNow() === 'drive' ? withOff([0.348, 0.82, G.zIn]) : null);
 name('Drive motor', () => versions[design].gDrive && tierNow() === 'drive' ? new THREE.Vector3(0, 0.30, G.zWheel + 0.04) : null);
@@ -892,6 +892,8 @@ function pose(uu) {
   const t = uu * G.TH, s = solve(t); cur = s;
   off.set(s.B7[0] - B0[0], s.B7[1] - B0[1], 0); upper.position.copy(off);
   const v = versions[design]; v.lift.position.copy(off);
+  { // the seat tilts with the upper lift bar, about its front pivot, so it lies along the thighs when standing
+    const a = -t, px = G.P6[0], py = G.P6[1]; v.seat.rotation.z = a; v.seat.position.set(px - (px * Math.cos(a) - py * Math.sin(a)), py - (px * Math.sin(a) + py * Math.cos(a)), 0); }
   for (const sd of v.sides) {
     const zi = sd.sgn * G.zIn, zo = sd.sgn * G.zOut;
     sd.bar6.set(V(G.P6, zi), V(s.B6, zi)); sd.bar7.set(V(G.P7, zi), V(s.B7, zi));
