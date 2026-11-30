@@ -45,6 +45,8 @@ def assemble(d, log):
     items.append(item('caster_fork', cf, 'frame', side='both')); items.append(item('caster_wheel', cw, 'rubber', side='both'))
     bl, sh = P.brake()
     items.append(item('brake', bl, 'frame', side='both')); items.append(item('brake_shoe', sh, 'rubber', side='both'))
+    bg, bc = P.brake_grip(); items.append(item('brake_grip', bg, 'grip', side='both')); items.append(item('brake_cap', bc, 'chrome', side='both'))
+    items.append(item('axle_qr', P.quick_release(), 'chrome', attach='wheel', side='both'))
     # ---- lift assembly ----
     items.append(item('lift', fuse(P.lift(d['back'], d['hx']), blend=5, log=log, name=d['id'] + ' lift'), 'frame', attach='lift'))
     items.append(item('saddle', P.saddle(), 'leather', attach='lift'))
@@ -68,7 +70,8 @@ def assemble(d, log):
         items.append(item(nm, sh_, mat, attach='link', side='both', link=nm.replace('cylE', 'cyl').replace('leg_tip', 'leg11'), **kw))
     # ---- tiers ----
     pod, btn, joy = P.control_pod()
-    items.append(item('paddle', P.paddle(), 'accent', attach='hand', tier=['manual']))
+    pe, pb, pp = P.paddle()
+    items.append(item('release_perch', pe, 'dark', attach='hand', tier=['manual'])); items.append(item('release_lever', pb, 'accent', attach='hand', tier=['manual'])); items.append(item('release_pin', pp, 'chrome', attach='hand', tier=['manual']))
     items.append(item('pod', pod, 'dark', attach='hand', tier=['power', 'drive'])); items.append(item('pod_buttons', btn, 'light', attach='hand', tier=['power', 'drive']))
     items.append(item('joystick', joy, 'dark', attach='hand', tier=['drive']))
     items.append(item('battery', P.battery(), 'dark', tier=['power', 'drive']))

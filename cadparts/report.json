@@ -1,70 +1,70 @@
 {
  "v3": {
   "log": [
-   "v3 frame: 1 solid(s), valid, 27 joints blended, 2 left sharp, 87 s",
+   "v3 frame: 1 solid(s), valid, 27 joints blended, 2 left sharp, 95 s",
    "v3 frame volume 6983 cm3",
    "v3 lift: 1 solid(s), valid, 2 joints blended, 0 left sharp, 3 s",
-   "clash check: 212 close pairs tested exactly in 171 s, 1 clashing",
-   "exported 51 parts and a STEP file"
+   "clash check: 223 close pairs tested exactly in 194 s, 1 clashing",
+   "exported 56 parts and a STEP file"
   ],
   "clashes": [
    "frame x arm: 2 mm3 at sitting near (-39, 666, 263)"
   ],
-  "seconds": 276
+  "seconds": 309
  },
  "p1": {
   "log": [
    "p1 frame: 1 solid(s), valid, 0 joints blended, 0 left sharp, 1 s",
    "p1 frame volume 2424 cm3",
    "p1 lift: 1 solid(s), valid, 2 joints blended, 0 left sharp, 3 s",
-   "clash check: 207 close pairs tested exactly in 49 s, 0 clashing",
-   "exported 48 parts and a STEP file"
+   "clash check: 218 close pairs tested exactly in 54 s, 0 clashing",
+   "exported 53 parts and a STEP file"
   ],
   "clashes": [],
-  "seconds": 64
+  "seconds": 71
  },
  "p2": {
   "log": [
    "p2 frame: 1 solid(s), valid, 0 joints blended, 0 left sharp, 1 s",
    "p2 frame volume 2424 cm3",
    "p2 lift: 1 solid(s), valid, 2 joints blended, 0 left sharp, 3 s",
-   "clash check: 213 close pairs tested exactly in 49 s, 0 clashing",
-   "exported 49 parts and a STEP file"
+   "clash check: 224 close pairs tested exactly in 54 s, 0 clashing",
+   "exported 54 parts and a STEP file"
   ],
   "clashes": [],
-  "seconds": 65
+  "seconds": 72
  },
  "v4": {
   "log": [
-   "v4 frame: 1 solid(s), valid, 27 joints blended, 2 left sharp, 68 s",
+   "v4 frame: 1 solid(s), valid, 27 joints blended, 2 left sharp, 82 s",
    "v4 frame volume 9380 cm3",
-   "v4 lift: 1 solid(s), valid, 2 joints blended, 0 left sharp, 3 s",
-   "clash check: 209 close pairs tested exactly in 103 s, 0 clashing",
-   "exported 51 parts and a STEP file"
+   "v4 lift: 1 solid(s), valid, 2 joints blended, 0 left sharp, 4 s",
+   "clash check: 220 close pairs tested exactly in 117 s, 0 clashing",
+   "exported 56 parts and a STEP file"
   ],
   "clashes": [],
-  "seconds": 188
+  "seconds": 220
  },
  "v5": {
   "log": [
-   "v5 frame: 1 solid(s), valid, 28 joints blended, 2 left sharp, 67 s",
+   "v5 frame: 1 solid(s), valid, 28 joints blended, 2 left sharp, 75 s",
    "v5 frame volume 10016 cm3",
    "v5 lift: 1 solid(s), valid, 2 joints blended, 0 left sharp, 3 s",
-   "clash check: 216 close pairs tested exactly in 117 s, 0 clashing",
-   "exported 51 parts and a STEP file"
+   "clash check: 227 close pairs tested exactly in 133 s, 0 clashing",
+   "exported 56 parts and a STEP file"
   ],
   "clashes": [],
-  "seconds": 201
+  "seconds": 226
  },
  "v6": {
   "log": [
-   "v6 frame: 1 solid(s), valid, 24 joints blended, 7 left sharp, 88 s",
+   "v6 frame: 1 solid(s), valid, 24 joints blended, 7 left sharp, 105 s",
    "v6 frame volume 3660 cm3",
    "v6 lift: 1 solid(s), valid, 2 joints blended, 0 left sharp, 3 s",
-   "clash check: 213 close pairs tested exactly in 134 s, 0 clashing",
-   "exported 51 parts and a STEP file"
+   "clash check: 224 close pairs tested exactly in 155 s, 0 clashing",
+   "exported 56 parts and a STEP file"
   ],
   "clashes": [],
-  "seconds": 238
+  "seconds": 280
  }
 }

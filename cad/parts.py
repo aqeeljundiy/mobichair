@@ -156,10 +156,19 @@ def handle_end_cutter():
 
 
 def paddle():
-    """Ratchet release: a clamp on the bare end of the right handle with the lever running back under the pad."""
-    clamp = xcyl(337, 349, 685, Z_HAND, 15)
-    lever = Pos(343, 665.5, Z_HAND) * (Rot(0, 0, 195) * (Pos(0, 0, -3) * extrude(Pos(42, 0) * SlotCenterToCenter(84, 14), 6)))
-    return fuse([clamp, soften(lever, 1.5)], blend=2) - handle_end_cutter()
+    """Lift release, as on the working prototype: a bicycle-style squeeze lever under the front of the right armrest.
+    Why: the rider's hand is already on the armrest when they want to stand or sit; squeezing the blade up towards the pad
+    pulls a cable (hidden inside the handle tube) that frees the ratchet / gas-spring valve. Let go and it locks again.
+    Returns (perch, blade, pivot pin): the perch clamps on the bare tube end, the blade hangs below the pad on a pin."""
+    perch = (xcyl(336, 352, 685, Z_HAND, 14.5) + Pos(346, 671, Z_HAND) * soften(Box(18, 24, 16), 4)
+                  + Pos(352, 685, Z_HAND) * Sphere(14.5)) - handle_end_cutter()
+    pivot = (345.0, 664.0)
+    perch = perch - zcyl(pivot[0], pivot[1], Z_HAND - 12, Z_HAND + 12, 3.0 + CLR) - Pos(pivot[0] - 4, pivot[1] - 4, Z_HAND) * Box(40, 36, 6 + 2 * CLR)   # slot: the lever turns between two cheeks
+    arm = strut((pivot[0], pivot[1], Z_HAND), (pivot[0] - 4, 652, Z_HAND), 3.0)
+    blade = Pos(0, 0, Z_HAND - 3) * extrude(Pos(305, 651) * (Rot(0, 0, 2) * SlotCenterToCenter(84, 12)), 6)
+    lever = (soften(blade, 1.5) + zcyl(pivot[0], pivot[1], Z_HAND - 3, Z_HAND + 3, 6.5) + arm) - zcyl(pivot[0], pivot[1], Z_HAND - 12, Z_HAND + 12, 3.0 + CLR)
+    pin_ = zcyl(pivot[0], pivot[1], Z_HAND - 9, Z_HAND + 9, 3.0) + zcyl(pivot[0], pivot[1], Z_HAND + 9, Z_HAND + 10.5, 5) + zcyl(pivot[0], pivot[1], Z_HAND - 10.5, Z_HAND - 9, 5)
+    return perch, lever, pin_
 
 
 def control_pod():
@@ -207,15 +216,20 @@ def wheel(kind):
     else:
         n = 3 if kind == 'tri' else 5; w = 40 if kind == 'tri' else 32
         mid = [Rot(0, 0, math.degrees(i * 2 * math.pi / n) + 17) * (Pos(0, 0, -6) * extrude(Pos(131, 0) * SlotCenterToCenter(236, w), 12)) for i in range(n)]
-    hub = Cylinder(40, 30) + Pos(0, 0, 18) * Cylinder(15, 8)
+    hub = Cylinder(40, 30) + Pos(0, 0, 16) * Cylinder(22, 6)        # hub shell with an outer bearing flange
     hand = Pos(0, 0, 30) * ring(245, 7)
     mounts = []
     for i in range(6):
         a = i * math.pi / 3 + 0.1; c, s_ = math.cos(a), math.sin(a)
-        mounts.append(strut((260 * c, 260 * s_, 1), (246 * c, 246 * s_, 29), 4.0))
+        mounts.append(strut((260 * c, 260 * s_, 1), (246 * c, 246 * s_, 29), 4.0))     # push-rim standoff from the rim to the push rim
     body = fuse([rim, hub] + mid + mounts + [hand], blend=0)
     tyre = revolve(Plane.XZ * (Pos(283, 0) * Circle(17) - Pos(262, 0) * Circle(11 + CLR)), axis=Axis.Z)
     return body, tyre
+
+
+def quick_release():
+    """Quick-release axle seen on the outer hub face: a stainless collar and the push button that frees the wheel."""
+    return Pos(0, 0, 21.5) * Cylinder(11, 4) + Pos(0, 0, 25) * Cylinder(7, 5)
 
 
 def hub_motor(wheel_body):
@@ -223,17 +237,29 @@ def hub_motor(wheel_body):
 
 
 def caster(cx, z):
+    """5-inch caster: a swivel fork turning in a sealed headset under the frame post, wheel on a through-bolt with cap nuts."""
     fork = fuse([ycyl(cx, 131, 143, z, 24), Pos(cx - 6, 97, z + 21) * Box(24, 76, 4), Pos(cx - 6, 97, z - 21) * Box(24, 76, 4),
-                 zcyl(cx - 12, 65, z - 25, z + 25, 4.5)], blend=1.2)
+                 zcyl(cx - 12, 65, z - 25, z + 25, 4.5), zcyl(cx - 12, 65, z + 23, z + 27, 7.5), zcyl(cx - 12, 65, z - 27, z - 23, 7.5)], blend=1.2)
     w = zcyl(cx - 12, 65, z - 14, z + 14, 62)
     return fork, soften(w, 5) - zcyl(cx - 12, 65, z - 30, z + 30, 4.5 + CLR)
 
 
 def brake():
-    lpts = [(258, 487, 300), (300, 440, 300), (385, 555, 300)]
-    lever = fuse([zcyl(300, 440, 292, 308, 12), tube(lpts, 8, bend=18), Pos(388, 559, 300) * Sphere(13)], blend=3)
+    """Wheel lock, push-to-lock: the lever turns on a stainless pivot on the frame boss; pushing the grip forward swings the
+    short arm back and presses the rubber shoe into the tyre. Pull it back to release."""
+    lpts = [(258, 487, 300), (300, 440, 300), (392, 565, 300)]
+    lever = fuse([zcyl(300, 440, 292, 308, 12), tube(lpts, 8, bend=18)], blend=3)
     shoe = soften(Pos(249, 495, 300) * (Rot(0, 0, 38) * Box(30, 18, 28)), 4) - tube(lpts, 8 + CLR, bend=18)
     return lever, shoe
+
+
+def brake_grip():
+    """Soft rubber grip on the end of the wheel-lock lever, and the stainless cap on its pivot."""
+    a, b = Vector(352, 511, 300), Vector(392, 565, 300); d = (b - a).normalized()
+    g = Plane(origin=(a + b) / 2, z_dir=d) * Cylinder(11.5, (b - a).length) + Pos(392, 565, 300) * Sphere(11.5)
+    g = g - tube([(300, 440, 300), (392, 565, 300)], 8 + CLR)
+    cap = zcyl(300, 440, 308, 311, 7.5)
+    return g, cap
 
 
 def grip(x0, y0, x1, y1, z, r=19.0):

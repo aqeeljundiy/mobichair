@@ -116,6 +116,33 @@
    "file": "brake_shoe.glb"
   },
   {
+   "name": "brake_grip",
+   "mat": "grip",
+   "attach": "fixed",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "file": "brake_grip.glb"
+  },
+  {
+   "name": "brake_cap",
+   "mat": "chrome",
+   "attach": "fixed",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "file": "brake_cap.glb"
+  },
+  {
+   "name": "axle_qr",
+   "mat": "chrome",
+   "attach": "wheel",
+   "side": "both",
+   "tier": null,
+   "addon": null,
+   "file": "axle_qr.glb"
+  },
+  {
    "name": "lift",
    "mat": "frame",
    "attach": "lift",
@@ -297,7 +324,18 @@
    "file": "cylE.glb"
   },
   {
-   "name": "paddle",
+   "name": "release_perch",
+   "mat": "dark",
+   "attach": "hand",
+   "side": "one",
+   "tier": [
+    "manual"
+   ],
+   "addon": null,
+   "file": "release_perch.glb"
+  },
+  {
+   "name": "release_lever",
    "mat": "accent",
    "attach": "hand",
    "side": "one",
@@ -305,7 +343,18 @@
     "manual"
    ],
    "addon": null,
-   "file": "paddle.glb"
+   "file": "release_lever.glb"
+  },
+  {
+   "name": "release_pin",
+   "mat": "chrome",
+   "attach": "hand",
+   "side": "one",
+   "tier": [
+    "manual"
+   ],
+   "addon": null,
+   "file": "release_pin.glb"
   },
   {
    "name": "pod",
